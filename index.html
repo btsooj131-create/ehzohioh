@@ -1,0 +1,2393 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Эх зохиох · Эх засах · Зөв бичих дүрэм — Монгол хэлний цогц платформ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Mongolian&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['Playfair Display', 'Georgia', 'serif']
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81'
+                        },
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            600: '#059669',
+                            700: '#047857'
+                        },
+                        amber: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            800: '#92400e'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        .editorial-title {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-up {
+            animation: fadeSlideUp 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+    <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
+
+    <!-- ==================== PROFILE EDIT MODAL ==================== -->
+    <div id="profile-modal" class="fixed inset-0 z-[90] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6 animate-fade-up">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-user-pen"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Профайл ба Бүртгэлийн мэдээлэл</h3>
+                        <p class="text-xs text-slate-500">Хувийн мэдээллээ шинэчлэх</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeProfileModal()" class="w-9 h-9 rounded-xl hover:bg-slate-100 text-slate-500 flex items-center justify-center transition" aria-label="Хаах">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="profile-edit-form" onsubmit="saveProfileChanges(event)" class="mt-4 space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Овог, нэр *</label>
+                    <input type="text" id="edit-profile-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Анги / Бүлэг *</label>
+                        <input type="text" id="edit-profile-grade" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Хувийн код / Цол</label>
+                        <input type="text" id="edit-profile-code" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Сурах зорилго / Танилцуулга</label>
+                    <textarea id="edit-profile-bio" rows="2" placeholder="Жишээ нь: ЭЕШ-д өндөр оноо авах, найруулга зүйг сайжруулах..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm"></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeProfileModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">
+                        Болих
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+                        Хадгалах
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== AUTHENTICATION / REGISTRATION VIEW ==================== -->
+    <div id="auth-view" class="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-brand-50 via-white to-emerald-50">
+        <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+            <!-- Left Brand & Quick History Panel -->
+            <div class="lg:col-span-6 bg-slate-900 text-white rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-xl relative overflow-hidden">
+                <div class="relative z-10">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-brand-200 text-xs font-semibold mb-4">
+                        <i class="fa-solid fa-feather-pointed text-amber-400"></i>
+                        <span>Монгол хэл, бичгийн сургалтын цахим орчин</span>
+                    </div>
+                    <h1 class="editorial-title text-2xl sm:text-4xl font-bold leading-tight tracking-tight">
+                        Эх зохиох · Эх засах · Зөв бичих дүрэм
+                    </h1>
+                    <p class="mt-3 text-slate-300 text-sm leading-relaxed">
+                        Гурван үндсэн бүлгийн хүрээнд эх найруулан зохиох, засах, монгол хэлний зөв бичих дүрмийн сорил ажиллах, багштай харилцан суралцах нэгдсэн платформ.
+                    </p>
+
+                    <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
+                            <div class="text-amber-400 text-sm font-bold mb-1"><i class="fa-solid fa-pen-nib mr-1.5"></i>Эх зохиох</div>
+                            <p class="text-xs text-slate-300">20 онооны шалгуур, бүтэц ба найруулгын шинжилгээ</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
+                            <div class="text-emerald-400 text-sm font-bold mb-1"><i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>Эх засах</div>
+                            <p class="text-xs text-slate-300">Анхны ба зассан эхийн харьцуулалт, засварын хяналт</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
+                            <div class="text-indigo-300 text-sm font-bold mb-1"><i class="fa-solid fa-spell-check mr-1.5"></i>Зөв бичих</div>
+                            <p class="text-xs text-slate-300">Дүрмийн хураангуй, алдаа засах дасгал ба сорил</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Saved Accounts / Quick Login -->
+                <div class="relative z-10 mt-8 pt-5 border-t border-white/10">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Хурдан нэвтрэх бүртгэлүүд</span>
+                        <button type="button" onclick="clearSavedAccounts()" class="text-[11px] text-slate-400 hover:text-rose-300 transition">
+                            Түүх цэвэрлэх
+                        </button>
+                    </div>
+                    <div id="quick-accounts-list" class="flex flex-wrap gap-2 max-h-28 overflow-y-auto custom-scrollbar"></div>
+                </div>
+            </div>
+
+            <!-- Right Login / Registration Card -->
+            <div class="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200/80 flex flex-col justify-center">
+                <div class="flex p-1 rounded-xl bg-slate-100 mb-6">
+                    <button type="button" id="tab-student-btn" onclick="switchAuthTab('student')" class="flex-1 py-2.5 text-sm font-semibold rounded-lg bg-white text-brand-700 shadow-sm transition">
+                        <i class="fa-solid fa-user-graduate mr-1.5"></i>Сурагч нэвтрэх / Бүртгүүлэх
+                    </button>
+                    <button type="button" id="tab-admin-btn" onclick="switchAuthTab('admin')" class="flex-1 py-2.5 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+                        <i class="fa-solid fa-chalkboard-user mr-1.5"></i>Багш нэвтрэх
+                    </button>
+                </div>
+
+                <!-- Student Registration / Login Form -->
+                <form id="student-auth-form" onsubmit="handleStudentAuth(event)" class="space-y-4">
+                    <div>
+                        <label for="student-name" class="block text-xs font-semibold text-slate-700 mb-1">Овог, нэр *</label>
+                        <input type="text" id="student-name" required placeholder="Жишээ нь: Б. Тэмүүлэн" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label for="student-grade" class="block text-xs font-semibold text-slate-700 mb-1">Анги / Бүлэг *</label>
+                            <input type="text" id="student-grade" required placeholder="Жишээ нь: 12а анги" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label for="student-code" class="block text-xs font-semibold text-slate-700 mb-1">Хувийн код *</label>
+                            <input type="text" id="student-code" required placeholder="Жишээ нь: 1024" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="student-bio" class="block text-xs font-semibold text-slate-700 mb-1">Сурах зорилго (заавал биш)</label>
+                        <input type="text" id="student-bio" placeholder="Жишээ нь: Эх засах чадвараа ахиулах" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm">
+                    </div>
+
+                    <p id="student-auth-error" class="hidden text-xs text-rose-600 font-semibold"></p>
+
+                    <button type="submit" id="student-login-btn" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>Бүртгүүлэх / Сургалтад орох</span>
+                    </button>
+                </form>
+
+                <!-- Admin / Teacher Login Form -->
+                <form id="admin-auth-form" onsubmit="handleAdminAuth(event)" class="hidden space-y-4">
+                    <div>
+                        <label for="admin-name" class="block text-xs font-semibold text-slate-700 mb-1">Багшийн нэр *</label>
+                        <input type="text" id="admin-name" value="Д. Оюунчимэг багш" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label for="admin-classes" class="block text-xs font-semibold text-slate-700 mb-1">Хариуцсан ангиуд</label>
+                            <input type="text" id="admin-classes" value="11а, 11б, 12а, 12б" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label for="admin-signature" class="block text-xs font-semibold text-slate-700 mb-1">Мэргэшил / Тайлбар</label>
+                            <input type="text" id="admin-signature" value="Монгол хэл, уран зохиолын багш" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="admin-code" class="block text-xs font-semibold text-slate-700 mb-1">Админ нэвтрэх код *</label>
+                        <div class="flex items-center gap-2">
+                            <input type="password" id="admin-code" value="bagsh2026" required placeholder="Админ код оруулна уу (bagsh2026)" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm">
+                            <button type="button" onclick="fillDefaultAdminCode()" class="px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold whitespace-nowrap transition" title="Анхдагч код бөглөх">
+                                bagsh2026
+                            </button>
+                        </div>
+                        <p id="admin-auth-error" class="hidden text-xs text-rose-600 font-semibold mt-1.5"></p>
+                    </div>
+
+                    <button type="submit" id="admin-login-btn" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-amber-400"></i>
+                        <span>Хяналтын самбар нээх</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APPLICATION SHELL ==================== -->
+    <div id="app-shell" class="hidden min-h-screen flex flex-col">
+
+        <!-- Top Navigation Bar -->
+        <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button type="button" onclick="goHomeView()" class="flex items-center gap-2.5 text-left group">
+                        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm group-hover:bg-brand-700 transition">
+                            <i class="fa-solid fa-book-open-reader text-sm"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="block text-sm font-extrabold text-slate-900 truncate">Эх хэлний цогц платформ</span>
+                            <span class="hidden sm:block text-[11px] text-slate-500 truncate">Эх зохиох · Эх засах · Зөв бичих дүрэм</span>
+                        </div>
+                    </button>
+
+                    <!-- Student Desktop Navigation -->
+                    <nav id="student-nav" class="hidden md:flex items-center gap-1 ml-4">
+                        <button type="button" data-nav="dashboard" onclick="navigateStudent('dashboard')" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+                            <i class="fa-solid fa-house mr-1"></i>Нүүр
+                        </button>
+                        <button type="button" data-nav="compose" onclick="navigateStudent('compose')" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+                            <i class="fa-solid fa-pen-nib mr-1"></i>Эх зохиох
+                        </button>
+                        <button type="button" data-nav="edit" onclick="navigateStudent('edit')" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+                            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Эх засах
+                        </button>
+                        <button type="button" data-nav="orthography" onclick="navigateStudent('orthography')" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+                            <i class="fa-solid fa-spell-check mr-1"></i>Зөв бичих дүрэм
+                        </button>
+                        <button type="button" data-nav="community" onclick="navigateStudent('community')" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+                            <i class="fa-solid fa-users mr-1"></i>Хамтын суралцахуй
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Right User Info & Actions -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <span id="sync-status-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        <span>Идэвхтэй</span>
+                    </span>
+
+                    <button type="button" onclick="openProfileModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-left transition">
+                        <div class="w-7 h-7 rounded-lg bg-brand-600 text-white text-xs font-bold flex items-center justify-center">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <div class="hidden sm:block leading-tight">
+                            <div id="header-user-name" class="text-xs font-bold text-slate-800 max-w-[130px] truncate">Хэрэглэгч</div>
+                            <div id="header-user-role" class="text-[10px] text-slate-500 truncate">Анги</div>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="logoutUser()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5" title="Гарах">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span class="hidden sm:inline">Гарах</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Student Mobile Navigation -->
+            <div id="student-mobile-nav" class="md:hidden border-t border-slate-100 bg-white px-2 py-1.5 flex items-center justify-around gap-1 overflow-x-auto">
+                <button type="button" data-nav="dashboard" onclick="navigateStudent('dashboard')" class="mobile-nav-pill px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 whitespace-nowrap">Нүүр</button>
+                <button type="button" data-nav="compose" onclick="navigateStudent('compose')" class="mobile-nav-pill px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 whitespace-nowrap">Эх зохиох</button>
+                <button type="button" data-nav="edit" onclick="navigateStudent('edit')" class="mobile-nav-pill px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 whitespace-nowrap">Эх засах</button>
+                <button type="button" data-nav="orthography" onclick="navigateStudent('orthography')" class="mobile-nav-pill px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 whitespace-nowrap">Зөв бичих</button>
+                <button type="button" data-nav="community" onclick="navigateStudent('community')" class="mobile-nav-pill px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 whitespace-nowrap">Хамтын</button>
+            </div>
+        </header>
+
+        <!-- Main Content Container -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+            <!-- ==================== STUDENT WORKSPACE ==================== -->
+            <div id="student-workspace" class="space-y-6">
+
+                <!-- 1. STUDENT DASHBOARD VIEW -->
+                <section id="view-dashboard" class="student-view space-y-6 animate-fade-up">
+                    <div class="bg-gradient-to-r from-brand-700 via-brand-600 to-indigo-700 rounded-3xl p-6 sm:p-8 text-white shadow-lg">
+                        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                            <div>
+                                <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-semibold mb-2">
+                                    Сурагчийн сургалтын самбар
+                                </span>
+                                <h2 id="dash-welcome-title" class="editorial-title text-2xl sm:text-3xl font-bold">Сайн байна уу!</h2>
+                                <p id="dash-welcome-sub" class="text-brand-100 text-sm mt-1">
+                                    Өнөөдрийн даалгавраа сонгон ажиллаж, багшийн эргэх холбоогоор ур чадвараа ахиулаарай.
+                                </p>
+                            </div>
+                            <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+                                <div class="bg-white/10 backdrop-blur rounded-2xl p-3.5 text-center border border-white/15">
+                                    <div id="stat-submitted-count" class="text-xl sm:text-2xl font-extrabold">0</div>
+                                    <div class="text-[11px] text-brand-100">Илгээсэн ажил</div>
+                                </div>
+                                <div class="bg-white/10 backdrop-blur rounded-2xl p-3.5 text-center border border-white/15">
+                                    <div id="stat-avg-score" class="text-xl sm:text-2xl font-extrabold">0.0</div>
+                                    <div class="text-[11px] text-brand-100">Дундаж оноо</div>
+                                </div>
+                                <div class="bg-white/10 backdrop-blur rounded-2xl p-3.5 text-center border border-white/15">
+                                    <div id="stat-feedback-count" class="text-xl sm:text-2xl font-extrabold">0</div>
+                                    <div class="text-[11px] text-brand-100">Багшийн зөвлөгөө</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Three Core Chapters Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                            <div>
+                                <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg font-bold mb-4">
+                                    <i class="fa-solid fa-pen-nib"></i>
+                                </div>
+                                <h3 class="text-lg font-bold text-slate-900">1. Эх зохиох</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                                    Сэдэв сонгон эхлэл, гол хэсэг, төгсгөлийн бүтэцтэй эх зохиож, 20 онооны шалгуураар өөрийн бичвэрийг үнэлүүлнэ.
+                                </p>
+                            </div>
+                            <button type="button" onclick="navigateStudent('compose')" class="mt-5 w-full py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold text-xs sm:text-sm border border-amber-200 transition">
+                                Эх зохиох бүлэгт орох <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                            <div>
+                                <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg font-bold mb-4">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                </div>
+                                <h3 class="text-lg font-bold text-slate-900">2. Эх засах</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                                    Найруулга, үг сонголт, өгүүлбэрийн холбоос, зөв бичих алдаатай эхийг засварлаж, анхны хувилбартай зэрэгцүүлэн харьцуулна.
+                                </p>
+                            </div>
+                            <button type="button" onclick="navigateStudent('edit')" class="mt-5 w-full py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold text-xs sm:text-sm border border-emerald-200 transition">
+                                Эх засах бүлэгт орох <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                            <div>
+                                <div class="w-11 h-11 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-lg font-bold mb-4">
+                                    <i class="fa-solid fa-spell-check"></i>
+                                </div>
+                                <h3 class="text-lg font-bold text-slate-900">3. Зөв бичих дүрэм</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                                    Гээгдэх эгшиг, зөөлний ба хатуугийн тэмдэг, залгаврын дүрмийг давтаж, алдаа олох дасгал болон сорил ажиллана.
+                                </p>
+                            </div>
+                            <button type="button" onclick="navigateStudent('orthography')" class="mt-5 w-full py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 font-semibold text-xs sm:text-sm border border-brand-200 transition">
+                                Зөв бичих дүрэмд орох <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Recent Submissions & Teacher Feedback -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Миний илгээсэн ажлууд ба Багшийн эргэх холбоо</h3>
+                                <p class="text-xs text-slate-500">Багшийн үнэлгээ, зөвлөгөөг харж, дахин засварлаж илгээх боломжтой</p>
+                            </div>
+                            <button type="button" onclick="navigateStudent('community')" class="text-xs font-semibold text-brand-600 hover:text-brand-700">
+                                Хамтын суралцахуй <i class="fa-solid fa-chevron-right ml-0.5"></i>
+                            </button>
+                        </div>
+                        <div id="student-recent-submissions" class="space-y-3"></div>
+                    </div>
+                </section>
+
+                <!-- 2. CHAPTER 1: ЭХ ЗОХИОХ -->
+                <section id="view-compose" class="student-view hidden space-y-6 animate-fade-up">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-600">I бүлэг · Эх зохиох</span>
+                            <h2 class="editorial-title text-2xl font-bold text-slate-900 mt-0.5">Уран сайхны болон эргэцүүлэмж эх зохиох</h2>
+                        </div>
+                        <div class="flex flex-wrap gap-2" id="compose-task-pills"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Editor Column -->
+                        <div class="lg:col-span-7 space-y-4">
+                            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+                                <div class="p-4 rounded-xl bg-amber-50/80 border border-amber-200/80">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <h3 id="compose-task-title" class="text-sm font-bold text-amber-950">Сэдэв</h3>
+                                        <span id="compose-task-target" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-200/70 text-amber-900">Зорилтот урт: 90–220 үг</span>
+                                    </div>
+                                    <p id="compose-task-prompt" class="text-xs sm:text-sm text-amber-900 mt-1.5 leading-relaxed"></p>
+                                    <ul id="compose-task-tips" class="mt-2.5 space-y-1 text-xs text-amber-800 list-disc list-inside"></ul>
+                                </div>
+
+                                <div>
+                                    <div class="flex items-center justify-between mb-1.5">
+                                        <label for="compose-editor" class="text-xs font-bold text-slate-700">Эхийн бичвэр</label>
+                                        <button type="button" onclick="insertComposeStarter()" class="text-xs font-semibold text-brand-600 hover:text-brand-700">
+                                            <i class="fa-solid fa-plus-circle mr-1"></i>Эхлэлийн санаа оруулах
+                                        </button>
+                                    </div>
+                                    <textarea id="compose-editor" rows="11" oninput="updateComposeMetrics()" placeholder="Эхлэл, гол хэсэг, төгсгөл гэсэн бүтэцтэйгээр эхээ энд бичнэ үү..." class="w-full p-4 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm leading-relaxed custom-scrollbar"></textarea>
+                                </div>
+
+                                <!-- Live Metrics Bar -->
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+                                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                                        <div class="text-[11px] text-slate-500">Үгийн тоо</div>
+                                        <div id="compose-word-count" class="text-base font-extrabold text-slate-800">0</div>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                                        <div class="text-[11px] text-slate-500">Өгүүлбэр</div>
+                                        <div id="compose-sentence-count" class="text-base font-extrabold text-slate-800">0</div>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                                        <div class="text-[11px] text-slate-500">Давтагдсан үг</div>
+                                        <div id="compose-repeat-count" class="text-base font-extrabold text-amber-600">0</div>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                                        <div class="text-[11px] text-slate-500">Догол мөр</div>
+                                        <div id="compose-para-count" class="text-base font-extrabold text-slate-800">0</div>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                                    <div class="flex flex-wrap gap-2">
+                                        <button type="button" id="compose-ai-btn" onclick="evaluateComposition(false)" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs sm:text-sm border border-indigo-200 transition flex items-center gap-1.5">
+                                            <i class="fa-solid fa-sparkles"></i>
+                                            <span>Шинжилгээ хийх (20 оноо)</span>
+                                        </button>
+                                        <button type="button" onclick="clearComposeDraft()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-semibold text-xs sm:text-sm transition">
+                                            Цэвэрлэх
+                                        </button>
+                                    </div>
+                                    <button type="button" id="compose-submit-btn" onclick="submitCompositionWork()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5">
+                                        <i class="fa-solid fa-paper-plane"></i>
+                                        <span>Багшид илгээх</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Feedback Thread for Current Compose Task -->
+                            <div id="compose-thread-box" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm"></div>
+                        </div>
+
+                        <!-- Evaluation & Rubric Column -->
+                        <div class="lg:col-span-5 space-y-4">
+                            <div id="compose-evaluation-panel" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                                <div class="text-center py-8 text-slate-400">
+                                    <i class="fa-solid fa-clipboard-check text-3xl mb-2 text-slate-300"></i>
+                                    <p class="text-sm font-semibold text-slate-600">20 онооны үнэлгээний задаргаа</p>
+                                    <p class="text-xs mt-1">Эхээ бичээд <strong>«Шинжилгээ хийх»</strong> товчийг дарж санаа, бүтэц, найруулга, зөв бичих дүрмийн үнэлгээ авна уу.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. CHAPTER 2: ЭХ ЗАСАХ -->
+                <section id="view-edit" class="student-view hidden space-y-6 animate-fade-up">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">II бүлэг · Эх засах</span>
+                            <h2 class="editorial-title text-2xl font-bold text-slate-900 mt-0.5">Найруулга, дүрэм, бүтцийн алдааг засварлах</h2>
+                        </div>
+                        <div class="flex flex-wrap gap-2" id="edit-task-pills"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-7 space-y-4">
+                            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+                                <div>
+                                    <div class="flex items-center justify-between mb-1.5">
+                                        <span class="text-xs font-bold uppercase tracking-wider text-rose-600">
+                                            <i class="fa-solid fa-triangle-exclamation mr-1"></i>Засах шаардлагатай анхны эх
+                                        </span>
+                                        <span id="edit-task-hint-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">Алдаатай эх</span>
+                                    </div>
+                                    <div id="edit-original-text" class="p-4 rounded-xl bg-rose-50/50 border border-rose-200/80 text-sm text-slate-800 leading-relaxed"></div>
+                                    <p id="edit-task-instruction" class="text-xs text-slate-600 mt-2"></p>
+                                </div>
+
+                                <div>
+                                    <div class="flex items-center justify-between mb-1.5">
+                                        <label for="edit-editor" class="text-xs font-bold text-emerald-800">
+                                            <i class="fa-solid fa-pen-to-square mr-1"></i>Таны зассан эх
+                                        </label>
+                                        <button type="button" onclick="resetEditedTextToOriginal()" class="text-xs font-semibold text-slate-500 hover:text-slate-700">
+                                            Анхны хувилбараар сэргээх
+                                        </button>
+                                    </div>
+                                    <textarea id="edit-editor" rows="8" oninput="updateEditComparison()" class="w-full p-4 rounded-xl border border-emerald-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm leading-relaxed custom-scrollbar"></textarea>
+                                </div>
+
+                                <div>
+                                    <label for="edit-notes-input" class="block text-xs font-bold text-slate-700 mb-1">Зассан гол алдаануудын тайлбар</label>
+                                    <input type="text" id="edit-notes-input" placeholder="Жишээ нь: Давхардсан үгийг хасаж, зөөлний тэмдгийн дүрмээр зассан..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm">
+                                </div>
+
+                                <!-- Live Diff Summary -->
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                    <span class="font-semibold text-slate-700">Өөрчлөлтийн хэмжээ:</span>
+                                    <span id="edit-diff-summary" class="font-bold text-emerald-700">Одоогоор өөрчлөлт ороогүй</span>
+                                </div>
+
+                                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                                    <button type="button" onclick="evaluateEditedText()" class="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold text-xs sm:text-sm border border-emerald-200 transition flex items-center gap-1.5">
+                                        <i class="fa-solid fa-magnifying-glass-check"></i>
+                                        <span>Засварыг шалгах (20 оноо)</span>
+                                    </button>
+                                    <button type="button" onclick="submitEditedWork()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5">
+                                        <i class="fa-solid fa-paper-plane"></i>
+                                        <span>Зассан эхээ илгээх</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Feedback Thread for Current Edit Task -->
+                            <div id="edit-thread-box" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm"></div>
+                        </div>
+
+                        <div class="lg:col-span-5 space-y-4">
+                            <div id="edit-evaluation-panel" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                                <div class="text-center py-8 text-slate-400">
+                                    <i class="fa-solid fa-file-pen text-3xl mb-2 text-slate-300"></i>
+                                    <p class="text-sm font-semibold text-slate-600">Засварын үнэлгээ ба зөвлөмж</p>
+                                    <p class="text-xs mt-1">Эхийг засварлаад <strong>«Засварыг шалгах»</strong> товчийг дарж дүн шинжилгээ авна уу.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. CHAPTER 3: ЗӨВ БИЧИХ ДҮРЭМ -->
+                <section id="view-orthography" class="student-view hidden space-y-6 animate-fade-up">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-brand-600">III бүлэг · Зөв бичих дүрэм</span>
+                            <h2 class="editorial-title text-2xl font-bold text-slate-900 mt-0.5">Монгол хэлний зөв бичих дүрэм, дасгал ба сорил</h2>
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="switchOrthoSubtab('rules')" id="ortho-subtab-rules" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white transition">
+                                Дүрмийн хураангуй
+                            </button>
+                            <button type="button" onclick="switchOrthoSubtab('exercises')" id="ortho-subtab-exercises" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                                Алдаа засах дасгал & Сорил
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Subtab 1: Rules Summary -->
+                    <div id="ortho-rules-panel" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+                    <!-- Subtab 2: Error-finding Exercises & Quiz -->
+                    <div id="ortho-exercises-panel" class="hidden space-y-6">
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="text-base font-bold text-slate-900">Алдаатай үгсийг олж зөв бичих дасгал</h3>
+                                    <p class="text-xs text-slate-500">Алдаатай үг бүрийг зөв хэлбэрээр нь бичиж шалгана уу</p>
+                                </div>
+                                <button type="button" onclick="checkOrthoWordExercises()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">
+                                    Дасгал шалгах
+                                </button>
+                            </div>
+                            <div id="ortho-word-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+                            <div id="ortho-word-result" class="hidden p-4 rounded-xl bg-brand-50 border border-brand-200 text-xs sm:text-sm text-brand-950 font-medium"></div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="text-base font-bold text-slate-900">Зөв бичих дүрмийн сорил (Тест)</h3>
+                                    <p class="text-xs text-slate-500">Асуулт бүрд зөв хариултыг сонгож, нийт дүнгээ илгээнэ үү</p>
+                                </div>
+                                <button type="button" onclick="submitOrthoQuiz()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                                    Сорил дуусгах & Илгээх
+                                </button>
+                            </div>
+                            <div id="ortho-quiz-list" class="space-y-4"></div>
+                            <div id="ortho-quiz-result" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-950 font-semibold"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. CO-LEARNING & COMMUNITY SPACE -->
+                <section id="view-community" class="student-view hidden space-y-6 animate-fade-up">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Хамтын суралцахуй ба Эргэх холбоо</span>
+                            <h2 class="editorial-title text-2xl font-bold text-slate-900 mt-0.5">Шилдэг жишиг & Ангийн хэлэлцүүлэг</h2>
+                        </div>
+                        <p class="text-xs text-slate-500">Багш болон сурагчдын хуваалцсан жишээ, зөвлөмжүүд</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Exemplars -->
+                        <div class="lg:col-span-6 space-y-4">
+                            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+                                <h3 class="text-base font-bold text-slate-900"><i class="fa-solid fa-award text-amber-500 mr-1.5"></i>Шилдэг жишиг & Хамтын жишээ</h3>
+                                <div id="exemplars-list" class="space-y-3"></div>
+                            </div>
+                        </div>
+
+                        <!-- Discussion Wall -->
+                        <div class="lg:col-span-6 space-y-4">
+                            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+                                <h3 class="text-base font-bold text-slate-900"><i class="fa-solid fa-comments text-brand-600 mr-1.5"></i>Ангийн хэлэлцүүлгийн самбар</h3>
+                                <form onsubmit="postDiscussionNote(event)" class="space-y-2.5">
+                                    <select id="discussion-chapter" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-slate-50">
+                                        <option value="Эх зохиох">Бүлэг: Эх зохиох</option>
+                                        <option value="Эх засах">Бүлэг: Эх засах</option>
+                                        <option value="Зөв бичих дүрэм">Бүлэг: Зөв бичих дүрэм</option>
+                                    </select>
+                                    <textarea id="discussion-text" rows="2" required placeholder="Асуулт, ажиглалт эсвэл хэрэгтэй жишээгээ бичнэ үү..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-brand-500 outline-none text-sm"></textarea>
+                                    <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">
+                                        Хэлэлцүүлэгт нэмэх
+                                    </button>
+                                </form>
+                                <div id="discussion-list" class="space-y-3 max-h-[420px] overflow-y-auto custom-scrollbar pt-2"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ==================== TEACHER / ADMIN WORKSPACE ==================== -->
+            <div id="admin-workspace" class="hidden space-y-6 animate-fade-up">
+                <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-7 shadow-lg flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 text-xs font-semibold mb-2">
+                            <i class="fa-solid fa-shield-halved"></i> Багшийн хяналтын самбар
+                        </span>
+                        <h2 class="editorial-title text-2xl sm:text-3xl font-bold">Сурагчдын гүйцэтгэлийн анализ ба Хяналт</h2>
+                        <p id="admin-profile-summary" class="text-slate-300 text-xs sm:text-sm mt-1"></p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="switchAdminTab('submissions')" id="admin-tab-submissions" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 transition">
+                            Илгээсэн ажлууд & Үнэлгээ
+                        </button>
+                        <button type="button" onclick="switchAdminTab('analytics')" id="admin-tab-analytics" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-white/10 text-white hover:bg-white/20 transition">
+                            Гүйцэтгэлийн анализ
+                        </button>
+                        <button type="button" onclick="switchAdminTab('tasks')" id="admin-tab-tasks" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-white/10 text-white hover:bg-white/20 transition">
+                            Даалгавар & Жишиг нэмэх
+                        </button>
+                        <button type="button" onclick="exportSubmissionsCSV()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-csv"></i> CSV татах
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filters Bar -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-2">
+                        <label for="admin-filter-chapter" class="text-xs font-bold text-slate-600">Бүлэг:</label>
+                        <select id="admin-filter-chapter" onchange="renderAdminContent()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50">
+                            <option value="all">Бүх бүлэг</option>
+                            <option value="Эх зохиох">Эх зохиох</option>
+                            <option value="Эх засах">Эх засах</option>
+                            <option value="Зөв бичих дүрэм">Зөв бичих дүрэм</option>
+                        </select>
+                    </div>
+                    <div class="flex-1 min-w-[200px]">
+                        <input type="text" id="admin-filter-search" oninput="renderAdminContent()" placeholder="Сурагчийн нэр, анги, кодоор хайх..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-brand-500">
+                    </div>
+                </div>
+
+                <!-- Admin Tab 1: Submissions & Grading -->
+                <div id="admin-panel-submissions" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3 max-h-[680px] overflow-y-auto custom-scrollbar">
+                        <h3 class="text-sm font-bold text-slate-900">Илгээсэн ажлуудын жагсаалт (<span id="admin-sub-count">0</span>)</h3>
+                        <div id="admin-submissions-list" class="space-y-2.5"></div>
+                    </div>
+
+                    <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                        <div id="admin-submission-detail">
+                            <div class="text-center py-14 text-slate-400">
+                                <i class="fa-solid fa-folder-open text-3xl mb-2 text-slate-300"></i>
+                                <p class="text-sm font-semibold text-slate-600">Ажлыг сонгож дэлгэрэнгүй шалгана уу</p>
+                                <p class="text-xs mt-1">Зүүн талын жагсаалтаас сурагчийн ажлыг дарж, эхийг харьцуулан оноо болон эргэх холбоо илгээнэ.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Tab 2: Performance Analytics -->
+                <div id="admin-panel-analytics" class="hidden space-y-6">
+                    <div id="admin-kpi-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+                            <h3 class="text-base font-bold text-slate-900">Бүлэг тус бүрийн дундаж гүйцэтгэл</h3>
+                            <div id="admin-chapter-bars" class="space-y-4"></div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+                            <h3 class="text-base font-bold text-slate-900">Нийтлэг тохиолдож буй алдааны чиг хандлага</h3>
+                            <div id="admin-error-trends" class="space-y-3"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+                        <h3 class="text-base font-bold text-slate-900">Сурагч бүрийн гүйцэтгэлийн тойм ба Давуу/Сул тал</h3>
+                        <div id="admin-student-matrix" class="overflow-x-auto"></div>
+                    </div>
+                </div>
+
+                <!-- Admin Tab 3: Create Task & Exemplar -->
+                <div id="admin-panel-tasks" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                        <h3 class="text-base font-bold text-slate-900"><i class="fa-solid fa-plus-circle text-brand-600 mr-1.5"></i>Шинэ даалгавар үүсгэх</h3>
+                        <form onsubmit="createCustomTask(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Бүлэг *</label>
+                                <select id="new-task-chapter" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50">
+                                    <option value="Эх зохиох">Эх зохиох</option>
+                                    <option value="Эх засах">Эх засах</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Даалгаврын гарчиг *</label>
+                                <input type="text" id="new-task-title" required placeholder="Жишээ нь: Намрын өглөөний эргэцүүлэл" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                            <div id="new-task-original-wrap" class="hidden">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Засах анхны эх (Эх засах бүлэгт)</label>
+                                <textarea id="new-task-original" rows="3" placeholder="Алдаатай анхны эхийг оруулна уу..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Заавар / Удирдамж *</label>
+                                <textarea id="new-task-prompt" rows="3" required placeholder="Сурагчид өгөх чиглүүлэг, шаардлагыг бичнэ үү..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+                            </div>
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">
+                                Даалгавар нэмэх
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                        <h3 class="text-base font-bold text-slate-900"><i class="fa-solid fa-star text-amber-500 mr-1.5"></i>Шилдэг жишиг эх нэмэх</h3>
+                        <form onsubmit="createExemplarItem(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Бүлэг *</label>
+                                <select id="new-ex-chapter" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50">
+                                    <option value="Эх зохиох">Эх зохиох</option>
+                                    <option value="Эх засах">Эх засах</option>
+                                    <option value="Зөв бичих дүрэм">Зөв бичих дүрэм</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Гарчиг *</label>
+                                <input type="text" id="new-ex-title" required placeholder="Жишээ нь: Уран дүрслэл сайтай эхлэл" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Жишээ бичвэр ба тайлбар *</label>
+                                <textarea id="new-ex-body" rows="4" required placeholder="Жишээ эх болон яагаад сайн болсныг тайлбарлана уу..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+                            </div>
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-bold transition">
+                                Жишиг санд нэмэх
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ==================== DEFAULT CURRICULUM & SEED DATA ====================
+        const DEFAULT_COMPOSE_TASKS = [
+            {
+                id: 'comp-1',
+                title: 'Миний мэдэрсэн хайр',
+                targetWords: '100–220 үг',
+                prompt: 'Хайр гэдэг ойлголтыг гэр бүл, байгаль эх, эх орон эсвэл нөхөрлөлийн жишээгээр уран дүрслэл, эргэцүүллийн аргаар бичнэ үү.',
+                tips: [
+                    'Эхлэлд гол санаа буюу хайрын тухай өөрийн төсөөллийг тодорхой гаргах',
+                    'Гол хэсэгт бодит жишээ, дүрслэх ур маяг ашиглан санаагаа хөгжүүлэх',
+                    'Төгсгөлд дүгнэлт, сэтгэлийн хат, ухаарлыг цэгцтэй нэгтгэх'
+                ],
+                starter: 'Хайр бол хүний сэтгэлийг гэрэлтүүлэх хамгийн нандин илч юм. Миний хувьд хайр гэдэг нь өглөө бүр цай чанаж угтах ээжийн зөөлөн харц, хэцүү цагт түших нөхрийн итгэлээс эхэлдэг.'
+            },
+            {
+                id: 'comp-2',
+                title: 'Сэтгэлд гийсэн нар',
+                targetWords: '90–200 үг',
+                prompt: 'Урам зориг авсан, итгэл төрүүлсэн нэгэн мөч эсвэл хүний нөлөөний тухай уран сэтгэмж, эргэцүүллийн өнгө аясаар зохиож бичнэ үү.',
+                tips: [
+                    'Өгүүлбэрүүдийн уртыг тэнцвэржүүлж, хэмнэлтэй найруулах',
+                    'Нэг үгийг дараалан олон давтахгүй байхыг анхаарах'
+                ],
+                starter: 'Борооны дараах цэлмэг тэнгэр шиг сэтгэлд гэнэт гийсэн нэгэн бодол намайг урагш алхахад хөтөлсөн юм.'
+            },
+            {
+                id: 'comp-3',
+                title: 'Эх хэлний үнэ цэн',
+                targetWords: '100–220 үг',
+                prompt: 'Монгол хэлээ зөв, цэвэр ариун хэрэглэхийн ач холбогдлыг өнөөгийн цахим орчны жишээтэй холбон эргэцүүлэн бичнэ үү.',
+                tips: [
+                    'Баримт ба үзэл бодлыг ялгаж, холбоос үгээр логик уялдаа үүсгэх',
+                    'Зөв бичих дүрмийн алдаагүй цэвэр бичих'
+                ],
+                starter: 'Хэл бол тухайн үндэстний оюун санааны дархлаа, түүх соёлын толь мөн.'
+            }
+        ];
+
+        const DEFAULT_EDIT_TASKS = [
+            {
+                id: 'edit-1',
+                title: 'Найруулга ба зөөлний тэмдгийн засвар',
+                originalText: 'Манай ангийн сурагчид номын санд сууж ном уншиж, номын тэмдэглэл хөтөллөө. Багш бидэнд зөвлөгөө өгч, бид хичээлээ маш сайн хичээллэж, сайн үр дүнд хүрлээ. Уг ажлын зорилго нь унших чадварыг хөгжүүлэх зорилготой байсан.',
+                instruction: 'Давхардсан үг ("ном", "сайн", "зорилго/зорилготой"), илүүц холбоосыг засаж, утга төгөлдөр найруулж бичнэ үү.'
+            },
+            {
+                id: 'edit-2',
+                title: 'Өгүүлбэрийн холбоос ба бичлэгийн хэм хэмжээ',
+                originalText: 'Намар болж моддын навчис шарлаж уналаа. Гэхдээ салхи сэвэлзэж байлаа. Тэгээд бид аялалд явсан юм. Аялал маш гоё болсон бөгөөд бид их баярласан.',
+                instruction: 'Салангид, ярианы хэв маягтай өгүүлбэрүүдийг уран сайхны болон бичгийн найруулгын хэм хэмжээнд нийцүүлэн засварлана уу.'
+            },
+            {
+                id: 'edit-3',
+                title: 'Тодотгол ба өгүүлэгдэхуүний уялдаа',
+                originalText: 'Шинэ гарсан номыг уншихад сонирхолтой бөгөөд залуучуудад зориулсан ном юм. Энэ номын зохиолч нь олон жил судалгаа хийсэн эрдэмтэн байгаа юм.',
+                instruction: 'Давталт, сул үг ("байгаа юм", "ном")-ийг арилгаж, товч оновчтой, цэгцтэй өгүүлбэр болгон засна уу.'
+            }
+        ];
+
+        const ORTHO_RULES = [
+            {
+                title: 'Гээгдэх эгшгийн дүрэм',
+                summary: 'Үгийн язгуур, үндсэнд эгшигт гийгүүлэгч (л, м, н, р)-ийн аль нэгээр төгссөн үгэнд эгшгээр эхэлсэн нөхцөл залгахад өмнөх гийгүүлэгчийн өмнөх богино эгшиг гээгдэж болно.',
+                examples: 'урд + -ыг → урдыг (гэхдээ "урд" дээр эгшиг байхгүй; харин "уураг + -ын" → уургын, "хөлөг + -ийг" → хөлгийг, "толгой + -оос" → толгойгоос биш, "хоног + -ийн" → хоногийн).'
+            },
+            {
+                title: 'Зөөлний тэмдэг (ь) ба хатуугийн тэмдэг (ъ)',
+                summary: 'Зөөлний тэмдэг нь өмнөх гийгүүлэгчийг зөөлрүүлэх ба ялгах эгшгийн өмнө зарим тохиолдолд хэвээр үлдэнэ. Хатуугийн тэмдэг нь эр үгийн дараа зарим залгаврын өмнө ордог.',
+                examples: 'морь + -ыг → морийг, барь + -аад → бариад (ь → и болж хувирна), тавь + -аад → тавиад, явъя, авъя.'
+            },
+            {
+                title: '-л, -чих залгаврын зөв бичих онцлог',
+                summary: 'Үйл үгээс нэр үг бүтээх -л дагавар залгахад төгсгөлийн эгшиг гээгдэх, хэвээр үлдэх эсэхийг үгийн үндэс, эгшигт гийгүүлэгчээс хамаарч зөв ялгана.',
+                examples: 'бодол, хөтөлбөр, эхлэл, төгсгөл; хийчихлээ, явчихлаа, авчихсан.'
+            },
+            {
+                title: '-ж / -ч нөхцөл ба эгшиг зохицох ёс',
+                summary: 'Эр үгэнд эр нөхцөл, эм үгэнд эм нөхцөл залгана. -ж, -ч нөхцөл нь үйл үгийн үндсэнд шууд залгаж байдлын утга илтгэнэ.',
+                examples: 'бичиж, уншиж, ярьж, сууж; харин олон тооны -чууд/-чүүд нь эр/эм үгэнд зохицон залгана (монголчууд, оюутнууд).'
+            }
+        ];
+
+        const ORTHO_WORD_EXERCISES = [
+            { wrong: 'морьиг', answer: 'морийг', rule: 'Зөөлний тэмдэг эгшгийн өмнө и болж хувирна.' },
+            { wrong: 'уурагын', answer: 'уургын', rule: 'Гээгдэх эгшиг гээгдэнэ.' },
+            { wrong: 'авъяа', answer: 'авъя', rule: 'Хүсэх төлөвийн нөхцөл нь -ъя / -еэ.' },
+            { wrong: 'уншиж', answer: 'уншиж', rule: 'Зөв бичсэн үг — хэвээр үлдээнэ.' },
+            { wrong: 'бодоол', answer: 'бодол', rule: 'Үйл үгээс үүссэн нэр үг: бодол.' },
+            { wrong: 'тавьсан', answer: 'тавьсан', rule: 'Зөв бичсэн үг — зөөлний тэмдэг хэвээр.' }
+        ];
+
+        const ORTHO_QUIZ = [
+            {
+                q: '1. Аль үгийг зөв бичсэн бэ?',
+                options: ['морьиг', 'морийг', 'мориыг', 'морьыг'],
+                correct: 1,
+                explain: 'Зөөлний тэмдэг (ь) зарим эгшгийн өмнө "и" болж хувиран "морийг" гэж бичигдэнэ.'
+            },
+            {
+                q: '2. "уураг" гэдэг үгэнд "-ын" нөхцөл залгахад яаж бичих вэ?',
+                options: ['уурагын', 'уургын', 'уургийн', 'уурагийн'],
+                correct: 1,
+                explain: 'Гээгдэх эгшгийн дүрмээр "а" эгшиг гээгдэж "уургын" гэж бичнэ.'
+            },
+            {
+                q: '3. Аль нь зөв бичгийн дүрэмд нийцсэн хувилбар вэ?',
+                options: ['хичээлээ хийчихлээ', 'хичээлээ хийчхлээ', 'хичээлээ хийчихилээ', 'хичээлээ хийчихэлээ'],
+                correct: 0,
+                explain: '"хийчихлээ" хэмээн зөв бичнэ.'
+            }
+        ];
+
+        const DEFAULT_EXEMPLARS = [
+            {
+                id: 'ex-1',
+                chapter: 'Эх зохиох',
+                title: 'Цэгц бүтэцтэй эхлэлийн жишээ ("Миний мэдэрсэн хайр")',
+                body: 'Хайр бол хүний сэтгэлийг гэрэлтүүлэх хамгийн нандин илч юм. Ээжийн минь өглөө бүр бэлддэг халуун цай, аавын минь үг цөөнтэй ч тууштай дэмжлэгээс би хайрын жинхэнэ мөн чанарыг мэдэрдэг. Тайлбар: Богино, тодорхой өгүүлбэрээр эхэлж, шууд бодит жишээгээр баяжуулсан нь уншихад тааламжтай байна.'
+            },
+            {
+                id: 'ex-2',
+                chapter: 'Эх засах',
+                title: 'Давталт арилгасан засварын жишээ',
+                body: 'Анхны эх: "Бид номын санд орж ном сонгоод номоо уншсан." → Зассан эх: "Бид номын сангаас сонирхолтой бүтээл сонгон шимтэн уншлаа." Тайлбар: "Ном" гэдэг үгийн гурван удаагийн давталтыг арилгаж, үйл үгийг илүү оновчтой сонгосон.'
+            }
+        ];
+
+        const DEFAULT_DISCUSSIONS = [
+            {
+                id: 'disc-1',
+                author: 'Д. Оюунчимэг багш',
+                role: 'Багш',
+                chapter: 'Эх зохиох',
+                text: 'Эх зохиохдоо өгүүлбэр бүрд нэг гол санаа гаргаж, холбоос үгээр зангидвал уншигчид илүү ойлгомжтой болдог шүү.',
+                time: 'Өнөөдөр'
+            },
+            {
+                id: 'disc-2',
+                author: 'Б. Тэмүүлэн (12а)',
+                role: 'Сурагч',
+                chapter: 'Зөв бичих дүрэм',
+                text: 'Гээгдэх эгшгийн дүрмийг дасгал дээр ажиллахад илүү тогтож байна.',
+                time: 'Өнөөдөр'
+            }
+        ];
+
+        // ==================== APPLICATION STATE ====================
+        window.state = {
+            currentUser: null,
+            activeStudentView: 'dashboard',
+            adminTab: 'submissions',
+            composeTasks: JSON.parse(JSON.stringify(DEFAULT_COMPOSE_TASKS)),
+            editTasks: JSON.parse(JSON.stringify(DEFAULT_EDIT_TASKS)),
+            selectedComposeTaskId: DEFAULT_COMPOSE_TASKS[0].id,
+            selectedEditTaskId: DEFAULT_EDIT_TASKS[0].id,
+            orthoSubtab: 'rules',
+            submissions: [],
+            exemplars: JSON.parse(JSON.stringify(DEFAULT_EXEMPLARS)),
+            discussions: JSON.parse(JSON.stringify(DEFAULT_DISCUSSIONS)),
+            selectedAdminSubmissionId: null,
+            lastComposeEval: null,
+            lastEditEval: null
+        };
+
+        const STORAGE_KEY = 'mongol_lang_platform_v1';
+
+        function loadLocalState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed.composeTasks) && parsed.composeTasks.length) {
+                    window.state.composeTasks = parsed.composeTasks;
+                    window.state.selectedComposeTaskId = parsed.composeTasks[0].id;
+                }
+                if (Array.isArray(parsed.editTasks) && parsed.editTasks.length) {
+                    window.state.editTasks = parsed.editTasks;
+                    window.state.selectedEditTaskId = parsed.editTasks[0].id;
+                }
+                if (Array.isArray(parsed.submissions)) {
+                    window.state.submissions = parsed.submissions;
+                }
+                if (Array.isArray(parsed.exemplars) && parsed.exemplars.length) {
+                    window.state.exemplars = parsed.exemplars;
+                }
+                if (Array.isArray(parsed.discussions) && parsed.discussions.length) {
+                    window.state.discussions = parsed.discussions;
+                }
+            } catch (err) {
+                console.warn('Local state load fallback:', err);
+            }
+        }
+
+        function persistLocalState() {
+            try {
+                const payload = {
+                    composeTasks: window.state.composeTasks,
+                    editTasks: window.state.editTasks,
+                    submissions: window.state.submissions,
+                    exemplars: window.state.exemplars,
+                    discussions: window.state.discussions
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (err) {
+                console.warn('Local state save warning:', err);
+            }
+        }
+
+        // ==================== TOAST HELPER ====================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const styles = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-900 text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold animate-fade-up ${styles[type] || styles.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span class="flex-1">${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-6px)';
+                toast.style.transition = 'all 0.2s ease';
+                setTimeout(() => toast.remove(), 220);
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // ==================== ACCOUNTS & AUTHENTICATION ====================
+        const ACCOUNTS_KEY = 'mongol_lang_accounts_v1';
+
+        function getSavedAccounts() {
+            try {
+                return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]');
+            } catch {
+                return [];
+            }
+        }
+
+        function saveAccountHistory(account) {
+            const list = getSavedAccounts().filter(
+                (a) => !(a.name === account.name && a.code === account.code)
+            );
+            list.unshift(account);
+            localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list.slice(0, 6)));
+            renderQuickAccounts();
+        }
+
+        function clearSavedAccounts() {
+            localStorage.removeItem(ACCOUNTS_KEY);
+            renderQuickAccounts();
+            showToast('Хурдан нэвтрэх түүх цэвэрлэгдлээ.', 'info');
+        }
+
+        function renderQuickAccounts() {
+            const box = document.getElementById('quick-accounts-list');
+            if (!box) return;
+            const list = getSavedAccounts();
+            if (!list.length) {
+                box.innerHTML = `<span class="text-xs text-slate-400">Хадгалсан бүртгэл байхгүй байна. Баруун талд мэдээллээ оруулж нэвтэрнэ үү.</span>`;
+                return;
+            }
+            box.innerHTML = list.map((acc) => `
+                <button type="button" onclick="quickLoginStudent('${escapeHtml(acc.name)}', '${escapeHtml(acc.grade)}', '${escapeHtml(acc.code)}')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-left text-xs transition border border-white/10">
+                    <span class="font-bold text-white">${escapeHtml(acc.name)}</span>
+                    <span class="text-slate-300 ml-1">(${escapeHtml(acc.grade)} · #${escapeHtml(acc.code)})</span>
+                </button>
+            `).join('');
+        }
+
+        function quickLoginStudent(name, grade, code) {
+            const nameEl = document.getElementById('student-name');
+            const gradeEl = document.getElementById('student-grade');
+            const codeEl = document.getElementById('student-code');
+            if (nameEl) nameEl.value = name;
+            if (gradeEl) gradeEl.value = grade;
+            if (codeEl) codeEl.value = code;
+            switchAuthTab('student');
+            handleStudentAuth(null);
+        }
+
+        window.switchAuthTab = function(tab) {
+            const studentBtn = document.getElementById('tab-student-btn');
+            const adminBtn = document.getElementById('tab-admin-btn');
+            const studentForm = document.getElementById('student-auth-form');
+            const adminForm = document.getElementById('admin-auth-form');
+            const errEl = document.getElementById('admin-auth-error');
+            if (errEl) {
+                errEl.textContent = '';
+                errEl.classList.add('hidden');
+            }
+
+            if (tab === 'student') {
+                if (studentBtn) studentBtn.className = 'flex-1 py-2.5 text-sm font-semibold rounded-lg bg-white text-brand-700 shadow-sm transition';
+                if (adminBtn) adminBtn.className = 'flex-1 py-2.5 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+                if (studentForm) studentForm.classList.remove('hidden');
+                if (adminForm) adminForm.classList.add('hidden');
+            } else {
+                if (adminBtn) adminBtn.className = 'flex-1 py-2.5 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition';
+                if (studentBtn) studentBtn.className = 'flex-1 py-2.5 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
+                if (adminForm) adminForm.classList.remove('hidden');
+                if (studentForm) studentForm.classList.add('hidden');
+                const codeInput = document.getElementById('admin-code');
+                if (codeInput && !codeInput.value.trim()) {
+                    codeInput.value = 'bagsh2026';
+                }
+            }
+        };
+
+        window.fillDefaultAdminCode = function() {
+            const codeInput = document.getElementById('admin-code');
+            const errEl = document.getElementById('admin-auth-error');
+            if (codeInput) {
+                codeInput.value = 'bagsh2026';
+                codeInput.focus();
+            }
+            if (errEl) {
+                errEl.textContent = '';
+                errEl.classList.add('hidden');
+            }
+            showToast('Админ код (bagsh2026) бөглөгдлөө.', 'info');
+        };
+
+        window.handleStudentAuth = function(e) {
+            if (e && typeof e.preventDefault === 'function') {
+                e.preventDefault();
+            }
+            const name = (document.getElementById('student-name')?.value || '').trim();
+            const grade = (document.getElementById('student-grade')?.value || '').trim();
+            const code = (document.getElementById('student-code')?.value || '').trim();
+            const bio = (document.getElementById('student-bio')?.value || '').trim();
+            const errEl = document.getElementById('student-auth-error');
+
+            if (!name || !grade || !code) {
+                if (errEl) {
+                    errEl.textContent = 'Овог нэр, анги бүлэг, хувийн кодыг бүрэн оруулна уу.';
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+            if (errEl) errEl.classList.add('hidden');
+
+            const studentUser = {
+                id: `student_${code}`,
+                name,
+                grade,
+                code,
+                bio,
+                role: 'student'
+            };
+            window.state.currentUser = studentUser;
+            saveAccountHistory(studentUser);
+            showToast(`${name} сурагч тавтай морил!`, 'success');
+            enterApp();
+        };
+
+        window.handleAdminAuth = function(e) {
+            if (e && typeof e.preventDefault === 'function') {
+                e.preventDefault();
+            }
+            const errEl = document.getElementById('admin-auth-error');
+            if (errEl) {
+                errEl.textContent = '';
+                errEl.classList.add('hidden');
+            }
+
+            try {
+                const adminName = (document.getElementById('admin-name')?.value || 'Монгол хэлний багш').trim();
+                const classes = (document.getElementById('admin-classes')?.value || 'Бүх анги').trim();
+                const signature = (document.getElementById('admin-signature')?.value || 'Эх хэлний багш').trim();
+                const code = (document.getElementById('admin-code')?.value || '').trim();
+
+                const validCodes = ['bagsh2026', 'admin2026', 'teacher2026'];
+                if (validCodes.includes(code.toLowerCase())) {
+                    window.state.currentUser = {
+                        id: 'admin',
+                        name: adminName,
+                        grade: classes,
+                        classes,
+                        signature,
+                        role: 'admin'
+                    };
+                    window.state.adminTab = window.state.adminTab || 'submissions';
+                    showToast('Багшийн хяналтын самбарт нэвтэрлээ.', 'success');
+                    enterApp();
+                } else {
+                    const msg = "Админ код буруу байна! 'bagsh2026' кодыг ашиглана уу.";
+                    if (errEl) {
+                        errEl.textContent = msg;
+                        errEl.classList.remove('hidden');
+                    }
+                    showToast(msg, 'error');
+                }
+            } catch (err) {
+                console.error('Admin login error:', err);
+                const msg = 'Нэвтрэх үед түр алдаа гарлаа. Дахин оролдоно уу.';
+                if (errEl) {
+                    errEl.textContent = msg;
+                    errEl.classList.remove('hidden');
+                }
+                showToast(msg, 'error');
+            }
+        };
+
+        window.logoutUser = function() {
+            window.state.currentUser = null;
+            document.getElementById('app-shell')?.classList.add('hidden');
+            document.getElementById('auth-view')?.classList.remove('hidden');
+            renderQuickAccounts();
+            showToast('Системээс гарлаа.', 'info');
+        };
+
+        window.openProfileModal = function() {
+            const u = window.state.currentUser;
+            if (!u) return;
+            document.getElementById('edit-profile-name').value = u.name || '';
+            document.getElementById('edit-profile-grade').value = u.grade || '';
+            document.getElementById('edit-profile-code').value = u.code || u.signature || '';
+            document.getElementById('edit-profile-bio').value = u.bio || u.classes || '';
+            document.getElementById('profile-modal')?.classList.remove('hidden');
+        };
+
+        window.closeProfileModal = function() {
+            document.getElementById('profile-modal')?.classList.add('hidden');
+        };
+
+        window.saveProfileChanges = function(e) {
+            e.preventDefault();
+            const u = window.state.currentUser;
+            if (!u) return;
+            u.name = document.getElementById('edit-profile-name').value.trim() || u.name;
+            u.grade = document.getElementById('edit-profile-grade').value.trim() || u.grade;
+            const extra = document.getElementById('edit-profile-code').value.trim();
+            const bioOrClasses = document.getElementById('edit-profile-bio').value.trim();
+            if (u.role === 'student') {
+                u.code = extra || u.code;
+                u.bio = bioOrClasses;
+                saveAccountHistory(u);
+            } else {
+                u.signature = extra || u.signature;
+                u.classes = bioOrClasses || u.classes;
+            }
+            closeProfileModal();
+            enterApp();
+            showToast('Профайлын мэдээлэл хадгалагдлаа.', 'success');
+        };
+
+        function enterApp() {
+            const authView = document.getElementById('auth-view');
+            const appShell = document.getElementById('app-shell');
+            if (authView) authView.classList.add('hidden');
+            if (appShell) appShell.classList.remove('hidden');
+
+            const user = window.state.currentUser || { name: 'Монгол хэлний багш', grade: 'Бүх анги', role: 'admin' };
+            const nameEl = document.getElementById('header-user-name');
+            const roleEl = document.getElementById('header-user-role');
+            if (nameEl) nameEl.textContent = user.name;
+            if (roleEl) roleEl.textContent = user.grade;
+
+            if (user.role === 'admin') {
+                document.getElementById('student-nav')?.classList.add('hidden');
+                document.getElementById('student-mobile-nav')?.classList.add('hidden');
+                document.getElementById('student-workspace')?.classList.add('hidden');
+                const adminWs = document.getElementById('admin-workspace');
+                if (adminWs) {
+                    adminWs.classList.remove('hidden');
+                    adminWs.style.display = 'block';
+                }
+                if (document.getElementById('admin-profile-summary')) {
+                    document.getElementById('admin-profile-summary').textContent = `${user.name} • Ангиуд: ${user.classes || 'Бүгд'} • ${user.signature || ''}`;
+                }
+                renderAdminContent();
+            } else {
+                document.getElementById('student-nav')?.classList.remove('hidden');
+                document.getElementById('student-mobile-nav')?.classList.remove('hidden');
+                const adminWs = document.getElementById('admin-workspace');
+                if (adminWs) {
+                    adminWs.classList.add('hidden');
+                    adminWs.style.display = '';
+                }
+                document.getElementById('student-workspace')?.classList.remove('hidden');
+                navigateStudent('dashboard');
+            }
+        }
+
+        window.goHomeView = function() {
+            if (!window.state.currentUser) return;
+            if (window.state.currentUser.role === 'admin') {
+                switchAdminTab('submissions');
+            } else {
+                navigateStudent('dashboard');
+            }
+        };
+
+        // ==================== STUDENT NAVIGATION & DASHBOARD ====================
+        window.navigateStudent = function(viewName) {
+            window.state.activeStudentView = viewName;
+            document.querySelectorAll('.student-view').forEach((el) => el.classList.add('hidden'));
+            const activeSection = document.getElementById(`view-${viewName}`);
+            if (activeSection) activeSection.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-pill').forEach((btn) => {
+                const isMatch = btn.getAttribute('data-nav') === viewName;
+                btn.className = isMatch
+                    ? 'nav-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-50 text-brand-700 transition'
+                    : 'nav-pill px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
+            });
+            document.querySelectorAll('.mobile-nav-pill').forEach((btn) => {
+                const isMatch = btn.getAttribute('data-nav') === viewName;
+                btn.className = isMatch
+                    ? 'mobile-nav-pill px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-brand-100 text-brand-800 whitespace-nowrap'
+                    : 'mobile-nav-pill px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 whitespace-nowrap';
+            });
+
+            if (viewName === 'dashboard') renderStudentDashboard();
+            if (viewName === 'compose') renderComposeModule();
+            if (viewName === 'edit') renderEditModule();
+            if (viewName === 'orthography') renderOrthographyModule();
+            if (viewName === 'community') renderCommunityModule();
+        };
+
+        function getMySubmissions() {
+            const u = window.state.currentUser;
+            if (!u) return [];
+            return window.state.submissions.filter(
+                (s) => s.studentId === u.id || (s.studentName === u.name && s.studentGrade === u.grade)
+            );
+        }
+
+        function renderStudentDashboard() {
+            const u = window.state.currentUser;
+            const mine = getMySubmissions();
+            const welcomeEl = document.getElementById('dash-welcome-title');
+            if (welcomeEl && u) {
+                welcomeEl.textContent = `Сайн байна уу, ${u.name}!`;
+            }
+
+            const scores = mine.map((m) => Number(m.finalScore ?? m.autoScore ?? 0)).filter((n) => !Number.isNaN(n));
+            const avg = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : '0.0';
+            const feedbackCount = mine.reduce((acc, item) => acc + (item.thread ? item.thread.length : 0), 0);
+
+            document.getElementById('stat-submitted-count').textContent = String(mine.length);
+            document.getElementById('stat-avg-score').textContent = avg;
+            document.getElementById('stat-feedback-count').textContent = String(feedbackCount);
+
+            const listBox = document.getElementById('student-recent-submissions');
+            if (!listBox) return;
+            if (!mine.length) {
+                listBox.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 text-xs text-slate-500 text-center">Та одоогоор даалгавар илгээгээгүй байна. Дээрх гурван бүлгээс сонгон ажиллаарай.</div>`;
+                return;
+            }
+
+            listBox.innerHTML = mine.slice().reverse().map((sub) => {
+                const scoreVal = Number(sub.finalScore ?? sub.autoScore ?? 0).toFixed(1);
+                const lastReply = sub.thread && sub.thread.length ? sub.thread[sub.thread.length - 1] : null;
+                return `
+                    <div class="p-4 rounded-xl border border-slate-200/90 bg-slate-50/50 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-100 text-brand-800">${escapeHtml(sub.chapter)}</span>
+                                <span class="text-sm font-bold text-slate-900">${escapeHtml(sub.taskTitle)}</span>
+                            </div>
+                            <span class="text-xs font-extrabold px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800">${scoreVal} / 20 оноо</span>
+                        </div>
+                        <p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(sub.content)}</p>
+                        ${lastReply ? `
+                            <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200/80 text-xs text-amber-950">
+                                <span class="font-bold">${escapeHtml(lastReply.senderName)}:</span> ${escapeHtml(lastReply.message)}
+                            </div>
+                        ` : `<div class="text-[11px] text-slate-400">Багшийн зөвлөгөө хүлээгдэж байна</div>`}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== CHAPTER 1: ЭХ ЗОХИОХ ====================
+        function getCurrentComposeTask() {
+            return window.state.composeTasks.find((t) => t.id === window.state.selectedComposeTaskId) || window.state.composeTasks[0];
+        }
+
+        function renderComposeModule() {
+            const pills = document.getElementById('compose-task-pills');
+            const current = getCurrentComposeTask();
+            if (pills) {
+                pills.innerHTML = window.state.composeTasks.map((t) => {
+                    const active = t.id === current.id;
+                    return `<button type="button" onclick="selectComposeTask('${t.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-amber-500 text-slate-950 shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${escapeHtml(t.title)}</button>`;
+                }).join('');
+            }
+            document.getElementById('compose-task-title').textContent = current.title;
+            document.getElementById('compose-task-target').textContent = `Зорилтот урт: ${current.targetWords || '100–220 үг'}`;
+            document.getElementById('compose-task-prompt').textContent = current.prompt;
+            document.getElementById('compose-task-tips').innerHTML = (current.tips || []).map((tip) => `<li>${escapeHtml(tip)}</li>`).join('');
+
+            updateComposeMetrics();
+            renderTaskThread('compose-thread-box', 'Эх зохиох', current.title);
+        }
+
+        window.selectComposeTask = function(id) {
+            window.state.selectedComposeTaskId = id;
+            window.state.lastComposeEval = null;
+            document.getElementById('compose-evaluation-panel').innerHTML = `
+                <div class="text-center py-8 text-slate-400">
+                    <i class="fa-solid fa-clipboard-check text-3xl mb-2 text-slate-300"></i>
+                    <p class="text-sm font-semibold text-slate-600">20 онооны үнэлгээний задаргаа</p>
+                    <p class="text-xs mt-1">Эхээ бичээд <strong>«Шинжилгээ хийх»</strong> товчийг дарна уу.</p>
+                </div>`;
+            renderComposeModule();
+        };
+
+        window.insertComposeStarter = function() {
+            const task = getCurrentComposeTask();
+            const ta = document.getElementById('compose-editor');
+            if (!ta || !task?.starter) return;
+            ta.value = ta.value.trim() ? `${ta.value.trim()}\n\n${task.starter}` : task.starter;
+            updateComposeMetrics();
+            showToast('Эхлэлийн санаа нэмэгдлээ.', 'info');
+        };
+
+        window.clearComposeDraft = function() {
+            const ta = document.getElementById('compose-editor');
+            if (ta) ta.value = '';
+            window.state.lastComposeEval = null;
+            updateComposeMetrics();
+        };
+
+        function analyzeTextStats(text) {
+            const clean = (text || '').trim();
+            const words = clean ? clean.split(/\s+/).filter(Boolean) : [];
+            const sentences = clean ? clean.split(/[.!?…]+/).map((s) => s.trim()).filter(Boolean) : [];
+            const paragraphs = clean ? clean.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean) : [];
+
+            const freq = {};
+            words.forEach((w) => {
+                const norm = w.toLowerCase().replace(/[.,!?;:"'()«»—–-]/g, '');
+                if (norm.length >= 4) {
+                    freq[norm] = (freq[norm] || 0) + 1;
+                }
+            });
+            const repeatedWords = Object.entries(freq).filter(([, c]) => c >= 3).map(([w, c]) => `${w} (${c} удаа)`);
+            return {
+                wordCount: words.length,
+                sentenceCount: sentences.length,
+                paragraphCount: paragraphs.length,
+                repeatedWords
+            };
+        }
+
+        window.updateComposeMetrics = function() {
+            const text = document.getElementById('compose-editor')?.value || '';
+            const stats = analyzeTextStats(text);
+            document.getElementById('compose-word-count').textContent = String(stats.wordCount);
+            document.getElementById('compose-sentence-count').textContent = String(stats.sentenceCount);
+            document.getElementById('compose-repeat-count').textContent = String(stats.repeatedWords.length);
+            document.getElementById('compose-para-count').textContent = String(stats.paragraphCount);
+        };
+
+        window.evaluateComposition = function(silent = false) {
+            const text = (document.getElementById('compose-editor')?.value || '').trim();
+            if (text.length < 15) {
+                if (!silent) showToast('Эхлээд дор хаяж хэдэн өгүүлбэр бичнэ үү.', 'error');
+                return null;
+            }
+            const stats = analyzeTextStats(text);
+
+            // 20-point rubric across 4 criteria (5 pts each)
+            const ideaScore = stats.wordCount >= 80 ? 5 : stats.wordCount >= 35 ? 4 : 2.5;
+            const structureScore = stats.sentenceCount >= 4 && stats.paragraphCount >= 1 ? 4.5 : stats.sentenceCount >= 2 ? 3.5 : 2;
+            const styleScore = stats.repeatedWords.length === 0 ? 4.5 : stats.repeatedWords.length <= 2 ? 3.5 : 2.5;
+            const orthoScore = /морьиг|уурагын|авъяа|бодоол/i.test(text) ? 2.5 : 4.5;
+
+            const totalScore = Number(Math.min(20, ideaScore + structureScore + styleScore + orthoScore).toFixed(1));
+            const suggestions = [];
+            if (stats.wordCount < 70) suggestions.push('Санааг илүү дэлгэрүүлж, жишээ ба эргэцүүллээр баяжуулбал зохистой.');
+            if (stats.sentenceCount < 3) suggestions.push('Өгүүлбэрүүдийг цэгцтэй зааглаж, логик уялдааг тодруулаарай.');
+            if (stats.repeatedWords.length > 0) suggestions.push(`Давтагдсан үгс ажиглагдлаа: ${stats.repeatedWords.join(', ')}.`);
+            if (!suggestions.length) suggestions.push('Санаа, бүтэц, найруулгын хувьд сайн цэгцэрсэн байна.');
+
+            const evalResult = {
+                totalScore,
+                breakdown: [
+                    { label: 'Сэдэв ба санааны хөгжил', score: ideaScore, max: 5 },
+                    { label: 'Эхийн бүтэц, уялдаа холбоо', score: structureScore, max: 5 },
+                    { label: 'Найруулга ба үг сонголт', score: styleScore, max: 5 },
+                    { label: 'Зөв бичих дүрэм, цэг таслал', score: orthoScore, max: 5 }
+                ],
+                suggestions
+            };
+            window.state.lastComposeEval = evalResult;
+            renderEvaluationPanel('compose-evaluation-panel', evalResult, 'Эх зохиох үнэлгээ');
+            if (!silent) showToast(`Үнэлгээ гарлаа: ${totalScore} / 20 оноо`, 'success');
+            return evalResult;
+        };
+
+        function renderEvaluationPanel(targetId, evalData, heading) {
+            const box = document.getElementById(targetId);
+            if (!box || !evalData) return;
+            box.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-brand-600">${escapeHtml(heading)}</span>
+                            <h4 class="text-lg font-extrabold text-slate-900">${evalData.totalScore} / 20 оноо</h4>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold ${evalData.totalScore >= 15 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                            ${evalData.totalScore >= 15 ? 'Сайн түвшин' : 'Сайжруулах боломжтой'}
+                        </span>
+                    </div>
+                    <div class="space-y-2.5">
+                        ${evalData.breakdown.map((b) => {
+                            const pct = Math.min(100, Math.round((b.score / b.max) * 100));
+                            return `
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                                        <span>${escapeHtml(b.label)}</span>
+                                        <span>${b.score} / ${b.max}</span>
+                                    </div>
+                                    <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                                        <div class="h-full bg-brand-600 rounded-full" style="width:${pct}%"></div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                        <div class="text-xs font-bold text-slate-800">Зөвлөмж:</div>
+                        <ul class="text-xs text-slate-600 space-y-1 list-disc list-inside">
+                            ${evalData.suggestions.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.submitCompositionWork = function() {
+            const text = (document.getElementById('compose-editor')?.value || '').trim();
+            if (text.length < 15) {
+                showToast('Илгээхийн өмнө эхээ бичнэ үү.', 'error');
+                return;
+            }
+            const evalData = window.state.lastComposeEval || evaluateComposition(true);
+            const task = getCurrentComposeTask();
+            const u = window.state.currentUser;
+
+            const record = {
+                id: `sub_${Date.now()}`,
+                studentId: u.id,
+                studentName: u.name,
+                studentGrade: u.grade,
+                studentCode: u.code || '',
+                chapter: 'Эх зохиох',
+                taskId: task.id,
+                taskTitle: task.title,
+                originalText: task.prompt,
+                content: text,
+                autoScore: evalData ? evalData.totalScore : 14,
+                finalScore: evalData ? evalData.totalScore : 14,
+                teacherComment: '',
+                thread: [],
+                submittedAt: new Date().toLocaleString('mn-MN')
+            };
+
+            window.state.submissions.push(record);
+            persistLocalState();
+            renderTaskThread('compose-thread-box', 'Эх зохиох', task.title);
+            showToast('Эх зохиох ажил багшид илгээгдлээ!', 'success');
+        };
+
+        // ==================== CHAPTER 2: ЭХ ЗАСАХ ====================
+        function getCurrentEditTask() {
+            return window.state.editTasks.find((t) => t.id === window.state.selectedEditTaskId) || window.state.editTasks[0];
+        }
+
+        function renderEditModule() {
+            const pills = document.getElementById('edit-task-pills');
+            const task = getCurrentEditTask();
+            if (pills) {
+                pills.innerHTML = window.state.editTasks.map((t) => {
+                    const active = t.id === task.id;
+                    return `<button type="button" onclick="selectEditTask('${t.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${escapeHtml(t.title)}</button>`;
+                }).join('');
+            }
+            document.getElementById('edit-original-text').textContent = task.originalText;
+            document.getElementById('edit-task-instruction').textContent = task.instruction;
+            const editor = document.getElementById('edit-editor');
+            if (editor && !editor.dataset.loadedForTask) {
+                editor.value = task.originalText;
+                editor.dataset.loadedForTask = task.id;
+            }
+            updateEditComparison();
+            renderTaskThread('edit-thread-box', 'Эх засах', task.title);
+        }
+
+        window.selectEditTask = function(id) {
+            window.state.selectedEditTaskId = id;
+            const task = getCurrentEditTask();
+            const editor = document.getElementById('edit-editor');
+            if (editor) {
+                editor.value = task.originalText;
+                editor.dataset.loadedForTask = task.id;
+            }
+            window.state.lastEditEval = null;
+            document.getElementById('edit-evaluation-panel').innerHTML = `
+                <div class="text-center py-8 text-slate-400">
+                    <i class="fa-solid fa-file-pen text-3xl mb-2 text-slate-300"></i>
+                    <p class="text-sm font-semibold text-slate-600">Засварын үнэлгээ ба зөвлөмж</p>
+                    <p class="text-xs mt-1">Эхийг засварлаад <strong>«Засварыг шалгах»</strong> товчийг дарна уу.</p>
+                </div>`;
+            renderEditModule();
+        };
+
+        window.resetEditedTextToOriginal = function() {
+            const task = getCurrentEditTask();
+            const editor = document.getElementById('edit-editor');
+            if (editor && task) {
+                editor.value = task.originalText;
+                updateEditComparison();
+                showToast('Анхны эхээр сэргээлээ.', 'info');
+            }
+        };
+
+        window.updateEditComparison = function() {
+            const task = getCurrentEditTask();
+            const edited = (document.getElementById('edit-editor')?.value || '').trim();
+            const orig = (task?.originalText || '').trim();
+            const diffEl = document.getElementById('edit-diff-summary');
+            if (!diffEl) return;
+
+            if (!edited || edited === orig) {
+                diffEl.textContent = 'Одоогоор өөрчлөлт ороогүй';
+                diffEl.className = 'font-bold text-slate-500';
+                return;
+            }
+            const origWords = orig.split(/\s+/).filter(Boolean);
+            const editWords = edited.split(/\s+/).filter(Boolean);
+            const delta = editWords.length - origWords.length;
+            const deltaLabel = delta > 0 ? `+${delta} үг` : `${delta} үг`;
+            diffEl.textContent = `Анхны эх: ${origWords.length} үг → Зассан: ${editWords.length} үг (${deltaLabel})`;
+            diffEl.className = 'font-bold text-emerald-700';
+        };
+
+        window.evaluateEditedText = function() {
+            const task = getCurrentEditTask();
+            const edited = (document.getElementById('edit-editor')?.value || '').trim();
+            const orig = (task?.originalText || '').trim();
+            if (!edited || edited === orig) {
+                showToast('Эхлээд анхны эхэд засвар хийнэ үү.', 'error');
+                return null;
+            }
+            const notes = (document.getElementById('edit-notes-input')?.value || '').trim();
+            const hasLoweredRepetition =
+                (orig.toLowerCase().match(/ном/g) || []).length > (edited.toLowerCase().match(/ном/g) || []).length ||
+                (orig.toLowerCase().match(/сайн/g) || []).length > (edited.toLowerCase().match(/сайн/g) || []).length ||
+                edited.length !== orig.length;
+
+            const accuracyScore = hasLoweredRepetition ? 5 : 3.5;
+            const styleScore = notes.length >= 8 ? 5 : 4;
+            const clarityScore = edited.split(/[.!?…]+/).filter((s) => s.trim()).length >= 2 ? 4.5 : 3.5;
+            const orthoScore = 4.5;
+            const totalScore = Number(Math.min(20, accuracyScore + styleScore + clarityScore + orthoScore).toFixed(1));
+
+            const evalResult = {
+                totalScore,
+                breakdown: [
+                    { label: 'Алдаа олж зассан байдал', score: accuracyScore, max: 5 },
+                    { label: 'Найруулга, үг сонголтын оновч', score: styleScore, max: 5 },
+                    { label: 'Өгүүлбэрийн уялдаа холбоо', score: clarityScore, max: 5 },
+                    { label: 'Зөв бичих дүрмийн баримтлал', score: orthoScore, max: 5 }
+                ],
+                suggestions: [
+                    notes ? 'Зассан алдааны тайлбараа тодорхой бичсэн байна.' : 'Ямар алдааг хэрхэн зассанаа тайлбар мөрөнд бичвэл илүү үр дүнтэй.',
+                    'Анхны болон зассан эхийн утгын ерөнхий санаа хадгалагдсан эсэхийг дахин нягтлаарай.'
+                ]
+            };
+            window.state.lastEditEval = evalResult;
+            renderEvaluationPanel('edit-evaluation-panel', evalResult, 'Эх засах үнэлгээ');
+            showToast(`Засварын үнэлгээ: ${totalScore} / 20 оноо`, 'success');
+            return evalResult;
+        };
+
+        window.submitEditedWork = function() {
+            const task = getCurrentEditTask();
+            const edited = (document.getElementById('edit-editor')?.value || '').trim();
+            if (!edited || edited === (task?.originalText || '').trim()) {
+                showToast('Зассан эхээ оруулсны дараа илгээнэ үү.', 'error');
+                return;
+            }
+            const evalData = window.state.lastEditEval || evaluateEditedText();
+            const u = window.state.currentUser;
+            const notes = (document.getElementById('edit-notes-input')?.value || '').trim();
+
+            window.state.submissions.push({
+                id: `sub_${Date.now()}`,
+                studentId: u.id,
+                studentName: u.name,
+                studentGrade: u.grade,
+                studentCode: u.code || '',
+                chapter: 'Эх засах',
+                taskId: task.id,
+                taskTitle: task.title,
+                originalText: task.originalText,
+                content: edited,
+                editNotes: notes,
+                autoScore: evalData ? evalData.totalScore : 15,
+                finalScore: evalData ? evalData.totalScore : 15,
+                teacherComment: '',
+                thread: [],
+                submittedAt: new Date().toLocaleString('mn-MN')
+            });
+            persistLocalState();
+            renderTaskThread('edit-thread-box', 'Эх засах', task.title);
+            showToast('Зассан эх багшид илгээгдлээ!', 'success');
+        };
+
+        // ==================== CHAPTER 3: ЗӨВ БИЧИХ ДҮРЭМ ====================
+        function renderOrthographyModule() {
+            switchOrthoSubtab(window.state.orthoSubtab || 'rules');
+
+            const rulesPanel = document.getElementById('ortho-rules-panel');
+            if (rulesPanel) {
+                rulesPanel.innerHTML = ORTHO_RULES.map((r, idx) => `
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2.5">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-brand-100 text-brand-700 text-xs font-extrabold flex items-center justify-center">${idx + 1}</span>
+                            <h3 class="text-base font-bold text-slate-900">${escapeHtml(r.title)}</h3>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtml(r.summary)}</p>
+                        <div class="p-3 rounded-xl bg-brand-50/70 border border-brand-100 text-xs text-brand-950">
+                            <span class="font-bold">Жишээ:</span> ${escapeHtml(r.examples)}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const wordList = document.getElementById('ortho-word-list');
+            if (wordList) {
+                wordList.innerHTML = ORTHO_WORD_EXERCISES.map((item, idx) => `
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-500">Дасгал #${idx + 1}</span>
+                            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-mono font-bold">${escapeHtml(item.wrong)}</span>
+                        </div>
+                        <input type="text" id="ortho-word-input-${idx}" placeholder="Зөв бичсэн хэлбэрийг оруулна уу..." class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm outline-none focus:border-brand-500">
+                    </div>
+                `).join('');
+            }
+
+            const quizList = document.getElementById('ortho-quiz-list');
+            if (quizList) {
+                quizList.innerHTML = ORTHO_QUIZ.map((qItem, qIdx) => `
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                        <div class="text-sm font-bold text-slate-900">${escapeHtml(qItem.q)}</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            ${qItem.options.map((opt, oIdx) => `
+                                <label class="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-slate-200 cursor-pointer hover:border-brand-400 text-xs sm:text-sm">
+                                    <input type="radio" name="ortho-q-${qIdx}" value="${oIdx}" class="text-brand-600">
+                                    <span>${escapeHtml(opt)}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        window.switchOrthoSubtab = function(tab) {
+            window.state.orthoSubtab = tab;
+            const rulesPanel = document.getElementById('ortho-rules-panel');
+            const exPanel = document.getElementById('ortho-exercises-panel');
+            const bRules = document.getElementById('ortho-subtab-rules');
+            const bEx = document.getElementById('ortho-subtab-exercises');
+            if (tab === 'rules') {
+                rulesPanel?.classList.remove('hidden');
+                exPanel?.classList.add('hidden');
+                if (bRules) bRules.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white transition';
+                if (bEx) bEx.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+            } else {
+                rulesPanel?.classList.add('hidden');
+                exPanel?.classList.remove('hidden');
+                if (bEx) bEx.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white transition';
+                if (bRules) bRules.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+            }
+        };
+
+        window.checkOrthoWordExercises = function() {
+            let correctCount = 0;
+            const details = [];
+            ORTHO_WORD_EXERCISES.forEach((item, idx) => {
+                const val = (document.getElementById(`ortho-word-input-${idx}`)?.value || '').trim().toLowerCase();
+                const expected = item.answer.toLowerCase();
+                if (val === expected) {
+                    correctCount++;
+                    details.push(`#${idx + 1} (${item.answer}): Зөв`);
+                } else {
+                    details.push(`#${idx + 1}: Зөв хэлбэр нь «${item.answer}» (${item.rule})`);
+                }
+            });
+            const resBox = document.getElementById('ortho-word-result');
+            if (resBox) {
+                resBox.classList.remove('hidden');
+                resBox.innerHTML = `<div>Дүн: ${correctCount} / ${ORTHO_WORD_EXERCISES.length} зөв</div><ul class="mt-1.5 text-xs space-y-1 list-disc list-inside">${details.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}</ul>`;
+            }
+            showToast(`Дасгалын дүн: ${correctCount} / ${ORTHO_WORD_EXERCISES.length}`, 'success');
+        };
+
+        window.submitOrthoQuiz = function() {
+            let score = 0;
+            ORTHO_QUIZ.forEach((qItem, qIdx) => {
+                const chosen = document.querySelector(`input[name="ortho-q-${qIdx}"]:checked`);
+                if (chosen && Number(chosen.value) === qItem.correct) {
+                    score++;
+                }
+            });
+            const scaledScore = Number(((score / ORTHO_QUIZ.length) * 20).toFixed(1));
+            const resBox = document.getElementById('ortho-quiz-result');
+            if (resBox) {
+                resBox.classList.remove('hidden');
+                resBox.textContent = `Сорилын хариу: ${score} / ${ORTHO_QUIZ.length} зөв (${scaledScore} / 20 оноо)`;
+            }
+
+            const u = window.state.currentUser;
+            if (u && u.role === 'student') {
+                window.state.submissions.push({
+                    id: `sub_${Date.now()}`,
+                    studentId: u.id,
+                    studentName: u.name,
+                    studentGrade: u.grade,
+                    studentCode: u.code || '',
+                    chapter: 'Зөв бичих дүрэм',
+                    taskId: 'ortho-quiz',
+                    taskTitle: 'Зөв бичих дүрмийн сорил',
+                    originalText: 'Зөв бичих дүрмийн сорил',
+                    content: `${score} / ${ORTHO_QUIZ.length} асуултад зөв хариулсан.`,
+                    autoScore: scaledScore,
+                    finalScore: scaledScore,
+                    teacherComment: '',
+                    thread: [],
+                    submittedAt: new Date().toLocaleString('mn-MN')
+                });
+                persistLocalState();
+            }
+            showToast(`Зөв бичих сорил илгээгдлээ (${scaledScore} / 20 оноо).`, 'success');
+        };
+
+        // ==================== TWO-WAY THREAD & COMMUNITY ====================
+        function renderTaskThread(containerId, chapter, taskTitle) {
+            const box = document.getElementById(containerId);
+            if (!box) return;
+            const u = window.state.currentUser;
+            const matchingSubs = window.state.submissions.filter(
+                (s) => s.chapter === chapter && s.taskTitle === taskTitle && (!u || u.role === 'admin' || s.studentId === u.id || s.studentName === u.name)
+            );
+            const latest = matchingSubs[matchingSubs.length - 1];
+            const thread = latest?.thread || [];
+
+            box.innerHTML = `
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-bold text-slate-900"><i class="fa-solid fa-comments text-brand-600 mr-1.5"></i>Багш-Сурагчийн эргэх холбоо</h4>
+                        <span class="text-[11px] text-slate-500">${latest ? `Сүүлийн илгээлт: ${latest.submittedAt}` : 'Ажил илгээсний дараа идэвхжинэ'}</span>
+                    </div>
+                    <div class="space-y-2 max-h-48 overflow-y-auto custom-scrollbar">
+                        ${thread.length ? thread.map((msg) => `
+                            <div class="p-3 rounded-xl ${msg.senderRole === 'admin' ? 'bg-amber-50 border border-amber-200/80' : 'bg-slate-50 border border-slate-200/80'} text-xs">
+                                <div class="flex justify-between font-bold text-slate-800 mb-0.5">
+                                    <span>${escapeHtml(msg.senderName)} (${msg.senderRole === 'admin' ? 'Багш' : 'Сурагч'})</span>
+                                    <span class="text-[10px] text-slate-400">${escapeHtml(msg.time || '')}</span>
+                                </div>
+                                <p class="text-slate-700">${escapeHtml(msg.message)}</p>
+                            </div>
+                        `).join('') : `<p class="text-xs text-slate-400">Одоогоор харилцан яриа алга байна.</p>`}
+                    </div>
+                    ${latest ? `
+                        <form onsubmit="sendThreadReply(event, '${latest.id}', '${containerId}', '${chapter}', '${escapeHtml(taskTitle)}')" class="flex gap-2 pt-1">
+                            <input type="text" required placeholder="Багшид хариу бичих эсвэл асуулт асуух..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-brand-500">
+                            <button type="submit" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">Илгээх</button>
+                        </form>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        window.sendThreadReply = function(e, submissionId, containerId, chapter, taskTitle) {
+            e.preventDefault();
+            const input = e.target.querySelector('input');
+            const message = (input?.value || '').trim();
+            if (!message) return;
+            const sub = window.state.submissions.find((s) => s.id === submissionId);
+            const u = window.state.currentUser;
+            if (!sub || !u) return;
+
+            sub.thread = sub.thread || [];
+            sub.thread.push({
+                senderName: u.name,
+                senderRole: u.role,
+                message,
+                time: new Date().toLocaleTimeString('mn-MN', { hour: '2-digit', minute: '2-digit' })
+            });
+            persistLocalState();
+            input.value = '';
+            if (containerId) {
+                renderTaskThread(containerId, chapter, taskTitle);
+            }
+            if (u.role === 'admin') {
+                renderAdminSubmissionDetail(sub.id);
+            }
+            showToast('Зурвас илгээгдлээ.', 'success');
+        };
+
+        function renderCommunityModule() {
+            const exBox = document.getElementById('exemplars-list');
+            if (exBox) {
+                exBox.innerHTML = window.state.exemplars.map((ex) => `
+                    <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200/70 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-slate-900">${escapeHtml(ex.title)}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-200/70 text-amber-950">${escapeHtml(ex.chapter)}</span>
+                        </div>
+                        <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(ex.body)}</p>
+                    </div>
+                `).join('');
+            }
+
+            const discBox = document.getElementById('discussion-list');
+            if (discBox) {
+                discBox.innerHTML = window.state.discussions.slice().reverse().map((d) => `
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-bold text-slate-800">${escapeHtml(d.author)} <span class="text-brand-600 font-semibold">[${escapeHtml(d.role)}]</span></span>
+                            <span class="px-2 py-0.5 rounded bg-brand-50 text-brand-700 font-semibold">${escapeHtml(d.chapter)}</span>
+                        </div>
+                        <p class="text-xs text-slate-700 leading-relaxed">${escapeHtml(d.text)}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        window.postDiscussionNote = function(e) {
+            e.preventDefault();
+            const u = window.state.currentUser;
+            const chapter = document.getElementById('discussion-chapter')?.value || 'Эх зохиох';
+            const text = (document.getElementById('discussion-text')?.value || '').trim();
+            if (!text || !u) return;
+
+            window.state.discussions.push({
+                id: `disc_${Date.now()}`,
+                author: u.role === 'student' ? `${u.name} (${u.grade})` : u.name,
+                role: u.role === 'admin' ? 'Багш' : 'Сурагч',
+                chapter,
+                text,
+                time: new Date().toLocaleTimeString('mn-MN', { hour: '2-digit', minute: '2-digit' })
+            });
+            persistLocalState();
+            document.getElementById('discussion-text').value = '';
+            renderCommunityModule();
+            showToast('Хэлэлцүүлэгт нэмэгдлээ.', 'success');
+        };
+
+        // ==================== TEACHER DASHBOARD & ANALYTICS ====================
+        window.switchAdminTab = function(tab) {
+            window.state.adminTab = tab;
+            ['submissions', 'analytics', 'tasks'].forEach((t) => {
+                document.getElementById(`admin-panel-${t}`)?.classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`admin-tab-${t}`);
+                if (btn) {
+                    btn.className = t === tab
+                        ? 'px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 transition'
+                        : 'px-4 py-2.5 rounded-xl text-xs font-bold bg-white/10 text-white hover:bg-white/20 transition';
+                }
+            });
+            renderAdminContent();
+        };
+
+        function getFilteredAdminSubmissions() {
+            const chapter = document.getElementById('admin-filter-chapter')?.value || 'all';
+            const search = (document.getElementById('admin-filter-search')?.value || '').trim().toLowerCase();
+            return window.state.submissions.filter((s) => {
+                const matchChapter = chapter === 'all' || s.chapter === chapter;
+                const haystack = `${s.studentName} ${s.studentGrade} ${s.studentCode} ${s.taskTitle} ${s.chapter}`.toLowerCase();
+                const matchSearch = !search || haystack.includes(search);
+                return matchChapter && matchSearch;
+            });
+        }
+
+        window.renderAdminContent = function() {
+            const tab = window.state.adminTab || 'submissions';
+            if (tab === 'submissions') {
+                renderAdminSubmissionsList();
+            } else if (tab === 'analytics') {
+                renderAdminAnalytics();
+            } else if (tab === 'tasks') {
+                const chapSelect = document.getElementById('new-task-chapter');
+                const origWrap = document.getElementById('new-task-original-wrap');
+                if (chapSelect && origWrap) {
+                    chapSelect.onchange = () => {
+                        origWrap.classList.toggle('hidden', chapSelect.value !== 'Эх засах');
+                    };
+                }
+            }
+        };
+
+        function renderAdminSubmissionsList() {
+            const filtered = getFilteredAdminSubmissions();
+            const countEl = document.getElementById('admin-sub-count');
+            const listEl = document.getElementById('admin-submissions-list');
+            if (countEl) countEl.textContent = String(filtered.length);
+            if (!listEl) return;
+
+            if (!filtered.length) {
+                listEl.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 text-xs text-slate-500 text-center">Тохирох илгээсэн ажил олдсонгүй.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.slice().reverse().map((s) => {
+                const isSel = window.state.selectedAdminSubmissionId === s.id;
+                const score = Number(s.finalScore ?? s.autoScore ?? 0).toFixed(1);
+                return `
+                    <button type="button" onclick="renderAdminSubmissionDetail('${s.id}')" class="w-full text-left p-3.5 rounded-xl border transition ${isSel ? 'border-brand-500 bg-brand-50/50' : 'border-slate-200 hover:bg-slate-50'}">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-sm font-bold text-slate-900">${escapeHtml(s.studentName)}</span>
+                            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800">${score} / 20</span>
+                        </div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(s.studentGrade)} • <span class="font-semibold text-brand-700">${escapeHtml(s.chapter)}</span></div>
+                        <div class="text-xs font-semibold text-slate-700 mt-1 truncate">${escapeHtml(s.taskTitle)}</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.renderAdminSubmissionDetail = function(subId) {
+            window.state.selectedAdminSubmissionId = subId;
+            renderAdminSubmissionsList();
+            const sub = window.state.submissions.find((s) => s.id === subId);
+            const detailBox = document.getElementById('admin-submission-detail');
+            if (!sub || !detailBox) return;
+
+            const currentScore = Number(sub.finalScore ?? sub.autoScore ?? 0);
+            const threadHtml = (sub.thread || []).map((m) => `
+                <div class="p-2.5 rounded-lg ${m.senderRole === 'admin' ? 'bg-amber-50 border border-amber-200' : 'bg-slate-50 border border-slate-200'} text-xs">
+                    <span class="font-bold">${escapeHtml(m.senderName)}:</span> ${escapeHtml(m.message)}
+                </div>
+            `).join('');
+
+            detailBox.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">${escapeHtml(sub.studentName)} <span class="text-xs font-semibold text-slate-500">(${escapeHtml(sub.studentGrade)})</span></h3>
+                            <p class="text-xs text-brand-700 font-semibold">${escapeHtml(sub.chapter)} · ${escapeHtml(sub.taskTitle)} · ${escapeHtml(sub.submittedAt)}</p>
+                        </div>
+                    </div>
+
+                    ${sub.chapter === 'Эх засах' ? `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200">
+                                <div class="text-[11px] font-bold text-rose-700 mb-1">Анхны эх</div>
+                                <p class="text-xs text-slate-800 leading-relaxed">${escapeHtml(sub.originalText)}</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200">
+                                <div class="text-[11px] font-bold text-emerald-700 mb-1">Сурагчийн зассан эх</div>
+                                <p class="text-xs text-slate-800 leading-relaxed">${escapeHtml(sub.content)}</p>
+                            </div>
+                        </div>
+                    ` : `
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <div class="text-[11px] font-bold text-slate-500 mb-1">Илгээсэн ажил</div>
+                            <p class="text-sm text-slate-800 leading-relaxed whitespace-pre-line">${escapeHtml(sub.content)}</p>
+                        </div>
+                    `}
+
+                    <form onsubmit="saveTeacherGrade(event, '${sub.id}')" class="p-4 rounded-xl bg-amber-50/50 border border-amber-200/80 space-y-3">
+                        <div class="flex flex-wrap items-center gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Багшийн оноо (0–20)</label>
+                                <input type="number" step="0.5" min="0" max="20" id="teacher-score-input" value="${currentScore}" class="w-28 px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold">
+                            </div>
+                            <div class="flex-1 min-w-[200px]">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Багшийн дүгнэлт / Зөвлөмж</label>
+                                <input type="text" id="teacher-comment-input" value="${escapeHtml(sub.teacherComment || '')}" placeholder="Сурагчид өгөх үнэлгээ, чиглүүлэг..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm">
+                            </div>
+                        </div>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                            Оноо ба зөвлөгөө хадгалах
+                        </button>
+                    </form>
+
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold text-slate-800">Харилцан яриа</div>
+                        <div class="space-y-1.5 max-h-36 overflow-y-auto custom-scrollbar">${threadHtml || '<p class="text-xs text-slate-400">Зурвас байхгүй.</p>'}</div>
+                        <form onsubmit="sendThreadReply(event, '${sub.id}', '', '${sub.chapter}', '${escapeHtml(sub.taskTitle)}')" class="flex gap-2">
+                            <input type="text" required placeholder="Сурагчид шууд зурвас бичих..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                            <button type="submit" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold">Илгээх</button>
+                        </form>
+                    </div>
+                </div>
+            `;
+        };
+
+        window.saveTeacherGrade = function(e, subId) {
+            e.preventDefault();
+            const sub = window.state.submissions.find((s) => s.id === subId);
+            if (!sub) return;
+            const scoreVal = parseFloat(document.getElementById('teacher-score-input')?.value);
+            const commentVal = (document.getElementById('teacher-comment-input')?.value || '').trim();
+
+            if (!Number.isNaN(scoreVal)) {
+                sub.finalScore = Math.max(0, Math.min(20, scoreVal));
+            }
+            sub.teacherComment = commentVal;
+            if (commentVal) {
+                sub.thread = sub.thread || [];
+                sub.thread.push({
+                    senderName: window.state.currentUser?.name || 'Багш',
+                    senderRole: 'admin',
+                    message: `[Үнэлгээ: ${sub.finalScore}/20] ${commentVal}`,
+                    time: new Date().toLocaleTimeString('mn-MN', { hour: '2-digit', minute: '2-digit' })
+                });
+            }
+            persistLocalState();
+            renderAdminSubmissionsList();
+            renderAdminSubmissionDetail(subId);
+            showToast('Багшийн үнэлгээ хадгалагдлаа.', 'success');
+        };
+
+        function renderAdminAnalytics() {
+            const subs = getFilteredAdminSubmissions();
+            const uniqueStudents = new Set(subs.map((s) => s.studentName));
+            const avgScore = subs.length
+                ? (subs.reduce((acc, s) => acc + Number(s.finalScore ?? s.autoScore ?? 0), 0) / subs.length).toFixed(1)
+                : '0.0';
+
+            const kpiBox = document.getElementById('admin-kpi-cards');
+            if (kpiBox) {
+                kpiBox.innerHTML = `
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                        <div class="text-xs text-slate-500">Идэвхтэй сурагч</div>
+                        <div class="text-2xl font-extrabold text-slate-900 mt-1">${uniqueStudents.size}</div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                        <div class="text-xs text-slate-500">Нийт илгээсэн ажил</div>
+                        <div class="text-2xl font-extrabold text-brand-700 mt-1">${subs.length}</div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                        <div class="text-xs text-slate-500">Дундаж оноо (20-оос)</div>
+                        <div class="text-2xl font-extrabold text-emerald-700 mt-1">${avgScore}</div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                        <div class="text-xs text-slate-500">Эргэх холбооны зурвас</div>
+                        <div class="text-2xl font-extrabold text-amber-600 mt-1">${subs.reduce((a, b) => a + ((b.thread && b.thread.length) || 0), 0)}</div>
+                    </div>
+                `;
+            }
+
+            const chapters = ['Эх зохиох', 'Эх засах', 'Зөв бичих дүрэм'];
+            const chapBars = document.getElementById('admin-chapter-bars');
+            if (chapBars) {
+                chapBars.innerHTML = chapters.map((ch) => {
+                    const items = subs.filter((s) => s.chapter === ch);
+                    const chAvg = items.length
+                        ? items.reduce((acc, x) => acc + Number(x.finalScore ?? x.autoScore ?? 0), 0) / items.length
+                        : 0;
+                    const pct = Math.min(100, Math.round((chAvg / 20) * 100));
+                    return `
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>${escapeHtml(ch)} (${items.length} ажил)</span>
+                                <span>${chAvg.toFixed(1)} / 20 (${pct}%)</span>
+                            </div>
+                            <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
+                                <div class="h-full bg-brand-600 rounded-full transition-all" style="width:${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const trendsBox = document.getElementById('admin-error-trends');
+            if (trendsBox) {
+                const trends = [
+                    { label: 'Үгийн давталт ба сул холбоос', count: subs.filter((s) => s.chapter === 'Эх засах' || s.chapter === 'Эх зохиох').length },
+                    { label: 'Зөөлний ба хатуугийн тэмдгийн дүрэм', count: subs.filter((s) => /ь|ъ|морь|авъя/i.test(s.content || '')).length || 1 },
+                    { label: 'Гээгдэх эгшиг ба залгаврын нийлэмж', count: subs.filter((s) => s.chapter === 'Зөв бичих дүрэм').length || 1 }
+                ];
+                trendsBox.innerHTML = trends.map((tr) => `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+                        <span class="font-semibold text-slate-800">${escapeHtml(tr.label)}</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">${tr.count} тохиолдол</span>
+                    </div>
+                `).join('');
+            }
+
+            const matrixBox = document.getElementById('admin-student-matrix');
+            if (matrixBox) {
+                const byStudent = {};
+                subs.forEach((s) => {
+                    const key = `${s.studentName} (${s.studentGrade})`;
+                    if (!byStudent[key]) byStudent[key] = [];
+                    byStudent[key].push(Number(s.finalScore ?? s.autoScore ?? 0));
+                });
+                const rows = Object.entries(byStudent);
+                if (!rows.length) {
+                    matrixBox.innerHTML = `<p class="text-xs text-slate-400">Одоогоор сурагчийн гүйцэтгэлийн мэдээлэл алга байна.</p>`;
+                    return;
+                }
+                matrixBox.innerHTML = `
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-slate-500">
+                                <th class="py-2 pr-4">Сурагч</th>
+                                <th class="py-2 px-3">Ажлын тоо</th>
+                                <th class="py-2 px-3">Дундаж оноо</th>
+                                <th class="py-2 pl-3">Төлөв / Давуу тал</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rows.map(([studentLabel, arr]) => {
+                                const mean = (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1);
+                                const status = Number(mean) >= 15 ? 'Тогтвортой өндөр гүйцэтгэл' : 'Дасгал нэмж ажиллах шаардлагатай';
+                                return `
+                                    <tr class="border-b border-slate-100">
+                                        <td class="py-2.5 pr-4 font-bold text-slate-800">${escapeHtml(studentLabel)}</td>
+                                        <td class="py-2.5 px-3 font-semibold">${arr.length}</td>
+                                        <td class="py-2.5 px-3 font-extrabold text-brand-700">${mean} / 20</td>
+                                        <td class="py-2.5 pl-3 text-slate-600">${escapeHtml(status)}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                `;
+            }
+        }
+
+        window.createCustomTask = function(e) {
+            e.preventDefault();
+            const chapter = document.getElementById('new-task-chapter')?.value || 'Эх зохиох';
+            const title = (document.getElementById('new-task-title')?.value || '').trim();
+            const prompt = (document.getElementById('new-task-prompt')?.value || '').trim();
+            const original = (document.getElementById('new-task-original')?.value || '').trim();
+            if (!title || !prompt) return;
+
+            if (chapter === 'Эх засах') {
+                window.state.editTasks.push({
+                    id: `edit_${Date.now()}`,
+                    title,
+                    originalText: original || 'Засах шаардлагатай анхны эх.',
+                    instruction: prompt
+                });
+            } else {
+                window.state.composeTasks.push({
+                    id: `comp_${Date.now()}`,
+                    title,
+                    targetWords: '100–220 үг',
+                    prompt,
+                    tips: ['Санаагаа цэгцтэй гаргах', 'Зөв бичих дүрмийг баримтлах'],
+                    starter: ''
+                });
+            }
+            persistLocalState();
+            e.target.reset();
+            showToast(`«${title}» даалгавар нэмэгдлээ.`, 'success');
+        };
+
+        window.createExemplarItem = function(e) {
+            e.preventDefault();
+            const chapter = document.getElementById('new-ex-chapter')?.value || 'Эх зохиох';
+            const title = (document.getElementById('new-ex-title')?.value || '').trim();
+            const body = (document.getElementById('new-ex-body')?.value || '').trim();
+            if (!title || !body) return;
+
+            window.state.exemplars.unshift({
+                id: `ex_${Date.now()}`,
+                chapter,
+                title,
+                body
+            });
+            persistLocalState();
+            e.target.reset();
+            showToast('Шилдэг жишиг санд нэмэгдлээ.', 'success');
+        };
+
+        window.exportSubmissionsCSV = function() {
+            const subs = window.state.submissions;
+            if (!subs.length) {
+                showToast('Татах мэдээлэл алга байна.', 'info');
+                return;
+            }
+            const headers = ['Овог нэр', 'Анги', 'Бүлэг', 'Даалгавар', 'Оноо (20)', 'Огноо', 'Багшийн зөвлөгөө'];
+            const rows = subs.map((s) => [
+                s.studentName,
+                s.studentGrade,
+                s.chapter,
+                s.taskTitle,
+                Number(s.finalScore ?? s.autoScore ?? 0).toFixed(1),
+                s.submittedAt,
+                s.teacherComment || ''
+            ]);
+            const csvContent = '\uFEFF' + [headers, ...rows]
+                .map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
+                .join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'eh_helnii_guitsetgel.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('CSV тайлан татагдлаа.', 'success');
+        };
+
+        // ==================== INITIALIZATION ====================
+        function bindAuthListeners() {
+            const adminForm = document.getElementById('admin-auth-form');
+            const adminBtn = document.getElementById('admin-login-btn');
+            if (adminForm && !adminForm.dataset.bound) {
+                adminForm.dataset.bound = '1';
+                adminForm.addEventListener('submit', window.handleAdminAuth);
+            }
+            if (adminBtn && !adminBtn.dataset.bound) {
+                adminBtn.dataset.bound = '1';
+                adminBtn.addEventListener('click', (ev) => {
+                    if (adminForm && !adminForm.checkValidity()) {
+                        return;
+                    }
+                    window.handleAdminAuth(ev);
+                });
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadLocalState();
+            renderQuickAccounts();
+            bindAuthListeners();
+        });
+        loadLocalState();
+        renderQuickAccounts();
+        bindAuthListeners();
+    </script>
+</body>
+</html>
